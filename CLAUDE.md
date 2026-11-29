@@ -161,6 +161,10 @@ decisions and the verification log instead of copying them.
 - **A promise must be committed and plausible:** a date that is negated ("30 tak nahi ho payega"), hedged
   ("maybe", "koshish"), or more than 90 days ahead is vague, never a promise. "No problem" is not a negation.
 - **At the amount choice, any amount said is the owner's answer**; "illa" asks for the amount again.
+- **Amounts in crore are read too (29 Nov), and units must fall**: "2 crore 50 lakh" adds up, but an amount said
+  twice ("one crore ... One CR") or corrected ("forty thousand illa, fourteen thousand") reads as the amount said
+  last, like the contact named last. GPT often gives no amount for an approximate one ("one crore kitta"), and then
+  the rules fill the gap.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -255,6 +259,13 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-29, the owner's rehearsal on the keyed path: after "Evvalavu baakki?", the owner said "பாக்கி வந்து one
+  crore கிட்ட இருக்கு" twice, and KaasuPesu asked the amount again each time. Cause: GPT gave no amount for that line
+  in 7 of 8 tries, and the rules had no word for crore. A test was written first and failed ("one crore" read as
+  nothing); now the rules read crore, cr, kodi and karod, and an amount said twice or corrected is not added up.
+  `npm test` **75/75**; the rehearsal replayed through `ownerStep` with GPT's empty answers now reads ₹1,00,00,000
+  and asks for the bill date; the judge view **9/9** with no keys.
 
 - 2026-11-28, pushed: GitHub = local `4d90d36` (the deck record, the ElevenLabs voice, the new-key check and the
   fresh-copy test). Before the push: no key value from `.env` and no key-shaped string is in any tracked file or in

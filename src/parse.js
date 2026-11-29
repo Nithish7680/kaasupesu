@@ -37,11 +37,15 @@ const TA_THOUSANDS = {
   aimbathaayiram: 50000, ambathaayiram: 50000, arubathaayiram: 60000, ezhubathaayiram: 70000,
   embathaayiram: 80000, enbathaayiram: 80000, thonnooraayiram: 90000,
 };
-const UNIT = '(k|thousand|hazaa?r|a?ayiram|lakhs?|lac|laksham)';
+const UNIT = '(crores?|cr|kodi|karod|karor|k|thousand|hazaa?r|a?ayiram|lakhs?|lac|laksham)';
 const SOUND_ALIKE = { 14: 40, 15: 50, 16: 60, 17: 70, 18: 80, 19: 90, 40: 14, 50: 15, 60: 16, 70: 17, 80: 18, 90: 19 };
 
 const alternation = (words) => Object.keys(words).sort((a, b) => b.length - a.length).join('|');
-const unitValue = (unit) => (unit.startsWith('l') ? 100_000 : 1000);
+const CRORE = /^(crores?|cr|kodi|karod|karor)$/;
+const unitValue = (unit) => {
+  if (CRORE.test(unit)) return 10_000_000;
+  return unit.startsWith('l') ? 100_000 : 1000;
+};
 const isYear = (n) => n >= 1990 && n <= 2099;
 
 function toAmount(value, kind) {
@@ -54,7 +58,7 @@ const WORD_NUMBERS = { ...EN_SMALL, ...EN_TENS, ...HI_NUMBERS, ...TA_NUMBERS };
 const hasMonth = (t) => new RegExp(`\\b${MONTH}\\b`).test(t);
 
 // Spoken numbers become digits, so "one lakh fifty thousand" and "ek lakh pachaas hazaar" both read as
-// "1 lakh 50 thousand", and every <number> <unit> pair is added up.
+// "1 lakh 50 thousand", and the <number> <unit> pairs are added up (see unitTotal).
 function wordsToDigits(t) {
   return t
     .replace(new RegExp(`\\b(${alternation(TA_THOUSANDS)})\\b`, 'g'), (word) => `${TA_THOUSANDS[word] / 1000} thousand`)
@@ -62,9 +66,14 @@ function wordsToDigits(t) {
     .replace(new RegExp(`\\b(${alternation(WORD_NUMBERS)})\\b`, 'g'), (word) => String(WORD_NUMBERS[word]));
 }
 
+// Units must fall, as in "2 crore 50 lakh". A unit that does not fall starts a new amount, so an amount said twice
+// ("one crore ... one CR") or corrected ("forty thousand illa, fourteen thousand") reads as the amount said last.
 function unitTotal(t) {
-  const pairs = [...t.matchAll(new RegExp(`\\b(\\d+(?:\\.\\d+)?)\\s?${UNIT}\\b`, 'g'))];
-  return pairs.length ? pairs.reduce((sum, m) => sum + Number(m[1]) * unitValue(m[2]), 0) : null;
+  const pairs = [...t.matchAll(new RegExp(`\\b(\\d+(?:\\.\\d+)?)\\s?${UNIT}\\b`, 'g'))]
+    .map((m) => ({ unit: unitValue(m[2]), value: Number(m[1]) * unitValue(m[2]) }));
+  if (!pairs.length) return null;
+  const start = pairs.findLastIndex((pair, i) => i > 0 && pair.unit >= pairs[i - 1].unit);
+  return pairs.slice(Math.max(start, 0)).reduce((sum, pair) => sum + pair.value, 0);
 }
 
 export function parseAmount(text) {

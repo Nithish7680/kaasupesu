@@ -443,6 +443,14 @@ test('amounts: plain numbers that look like years, and compound lakh amounts', (
   for (const [text, value] of cases) assert.equal(parseAmount(text)?.value, value, text);
 });
 
+test('amounts: crore in English, Hindi and Tamil words; an amount said twice or corrected is not added up', () => {
+  const cases = [['one crore', 10_000_000], ['One CR.', 10_000_000], ['oru kodi baakki', 10_000_000],
+    ['ek karod', 10_000_000], ['1.5 crore', 15_000_000], ['2 crore 50 lakh', 25_000_000],
+    ['பாக்கி வந்து one crore கிட்ட இருக்கு. One CR.', 10_000_000], // said twice: still one crore
+    ['forty thousand illa, fourteen thousand', 14_000]]; // corrected: the amount said last wins
+  for (const [text, value] of cases) assert.equal(parseAmount(text)?.value, value, text);
+});
+
 test('at the amount choice, any amount is a correction and "illa" asks for the amount again', () => {
   const corrected = runOwner([say(OWNER_NOTE, 'speech'), say('45,000')]);
   assert.match(corrected.out[1].replies[0].text, /₹45,000/);
