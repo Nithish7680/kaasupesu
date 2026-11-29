@@ -478,7 +478,7 @@ function renderSummary(bill, record, index) {
     <header><strong>${esc(contact.name)} · call summary</strong><span class="muted small">${esc(record.time)}</span></header>
     <dl>
       <dt>Intent</dt><dd>${esc(INTENT_LABELS[s.intent])}</dd>
-      <dt>${s.intent === 'promised' ? 'Promised' : 'Details'}</dt><dd>${esc(s.detail || '—')}</dd>
+      <dt>${s.intent === 'promised' ? 'Promised' : 'Details'}</dt><dd>${esc(s.detail || 'None')}</dd>
       <dt>Tone</dt><dd>${esc(s.tone)}</dd>
       <dt>Next step</dt><dd>${esc(s.nextStep)}</dd>
     </dl>

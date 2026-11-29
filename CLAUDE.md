@@ -171,6 +171,11 @@ decisions and the verification log instead of copying them.
 - **A year said with a date is kept (29 Nov)**: a bill date after today (20 Nov 2026), such as "November 28, 2026",
   is asked again. Before, it moved to the year before, so a bill from the day before became a year old and the
   buyer heard the MSME law line. A date said without a year still resolves to the most recent past date.
+- **A calmer UI, CSS only (29 Nov)**: neutral surfaces with the brand green as the one accent, one corner-radius
+  scale, the mic as the main action (full width above the text box), the call as a transcript with hairlines, and
+  readable disabled buttons; a press and the live mic move, and neither does under reduced motion. From the owner's
+  taste skill (its product-UI parts: it is written for landing pages) and a Fable review of the CSS. The DOM, IDs
+  and visible text are unchanged, except that an empty summary value reads "None" instead of a dash.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -265,6 +270,10 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-29, the UI refresh: screenshots of five states (start, read-back, call, summary, Bills) at 390 px in
+  light and dark, before and after. After: `npm test` **77/77**; the scripted-demo browser check **8/8** with a new
+  check that no tab scrolls sideways at 375 px; the judge view **9/9**; no em or en dash in the page or `app.js`.
 
 - 2026-11-29, the owner's second rehearsal: asked to call in Hindi ("நிதீஷ்க்கு ஹிந்தியில் கால் பண்ணு"),
   KaasuPesu called in English; a bill said as "November 28, 2026" became 28 November 2025, so the call played the
