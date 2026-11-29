@@ -174,7 +174,14 @@ function onAmountChoice(state, input, ctx) {
   return result(state, [ownerLines.amountChoice(heard, other)]);
 }
 
+const DRAFT_FIELDS = ['contactId', 'unknownName', 'amount', 'billDate', 'language'];
+const hasChanged = (draft, before) => DRAFT_FIELDS.some((key) => draft[key] !== before[key]);
+
+// A correction in the answer ("Hindi-la call pannu") is applied and read back first: "pannu" alone counts as a yes,
+// and would call in the old language.
 function onReadBackAnswer(state, input, ctx) {
+  const draft = mergeFields(state.draft, readFields(input, ctx), input.source);
+  if (hasChanged(draft, state.draft)) return askNext({ ...state, draft }, ctx);
   const answer = classifyConfirm(input.text);
   if (answer === 'no') return result({ ...state, step: 'correcting' }, [ownerLines.whatToChange()]);
   const view = readBackView(state.draft, ctx);
@@ -189,8 +196,7 @@ function onReadBackAnswer(state, input, ctx) {
 
 function onCorrection(state, input, ctx) {
   const draft = mergeFields(state.draft, readFields(input, ctx), input.source);
-  const changed = ['contactId', 'unknownName', 'amount', 'billDate', 'language'].some((key) => draft[key] !== state.draft[key]);
-  if (!changed) return result(state, [ownerLines.whatToChange()]);
+  if (!hasChanged(draft, state.draft)) return result(state, [ownerLines.whatToChange()]);
   return askNext({ ...state, draft }, ctx);
 }
 

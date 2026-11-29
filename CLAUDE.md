@@ -165,6 +165,12 @@ decisions and the verification log instead of copying them.
   twice ("one crore ... One CR") or corrected ("forty thousand illa, fourteen thousand") reads as the amount said
   last, like the contact named last. GPT often gives no amount for an approximate one ("one crore kitta"), and then
   the rules fill the gap.
+- **At the read-back, a correction in the answer is applied first (29 Nov)**: "Hindi-la call pannu" reads back
+  again in Hindi. "pannu" alone counts as a yes, so before this KaasuPesu called in the old language. Language
+  names count in Tamil script and Devanagari too ("ஹிந்தியில்", "हिंदी"), and the one named last wins.
+- **A year said with a date is kept (29 Nov)**: a bill date after today (20 Nov 2026), such as "November 28, 2026",
+  is asked again. Before, it moved to the year before, so a bill from the day before became a year old and the
+  buyer heard the MSME law line. A date said without a year still resolves to the most recent past date.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -259,6 +265,14 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-29, the owner's second rehearsal: asked to call in Hindi ("நிதீஷ்க்கு ஹிந்தியில் கால் பண்ணு"),
+  KaasuPesu called in English; a bill said as "November 28, 2026" became 28 November 2025, so the call played the
+  MSME law line. Two tests were written first and failed; after the fixes `npm test` **77/77**. The rehearsal
+  replayed through `ownerStep` now asks the bill date again for "November 28, 2026", reads back in Hindi after the
+  Devanagari line, and calls in Hindi after the Tamil one. A new browser check of the scripted demo with no keys
+  (the note, the read-back, "Aamaa", the Hindi call, "30 tareekh tak kar denge", the WhatsApp bill, "Promise at")
+  passes **7/7** with zero console errors; the judge view **9/9**.
 
 - 2026-11-29, the owner's rehearsal on the keyed path: after "Evvalavu baakki?", the owner said "பாக்கி வந்து one
   crore கிட்ட இருக்கு" twice, and KaasuPesu asked the amount again each time. Cause: GPT gave no amount for that line

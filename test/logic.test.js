@@ -201,6 +201,19 @@ test('an unknown contact is asked for a number, read back in groups, then saved'
   assert.equal(state.step, 'confirming');
 });
 
+test('at the read-back, naming another language changes it and reads back again, in any script', () => {
+  const { out } = runOwner([
+    say('Gupta Traders kitta 15,000 baakki, October 2 bill'), say('98400 12345'), say('aamaa'),
+    say('Hindi-la call pannu'), say('தமிழ்ல கால் பண்ணு'), say('नीतीश के हिंदी द कल्पना'), say('aamaa'),
+  ]);
+  const readBack = (language) => `Gupta Traders, ₹15,000, October 2 bill. Gupta Traders-ku ${language}-la call pannattuma?`;
+  assert.equal(out[3].replies[0].text, readBack('Hindi')); // "pannu" alone would be a yes, in English
+  assert.equal(out[4].replies[0].text, readBack('Tamil'));
+  assert.equal(out[5].replies[0].text, readBack('Hindi'));
+  assert.equal(out[6].events[0].type, 'billReady');
+  assert.equal(out[6].events[0].bill.language, 'hi');
+});
+
 // --- The call -------------------------------------------------------------------------------------
 
 test('Ramesh: opening, promise repeated, bill offered and sent on a yes', () => {
@@ -493,4 +506,14 @@ test('call offsets read as minutes and seconds', () => {
   assert.equal(formatOffset(0), '0:00');
   assert.equal(formatOffset(42), '0:42');
   assert.equal(formatOffset(75), '1:15');
+});
+
+test('a date said with its year keeps the year, and a bill date after today is not taken', () => {
+  assert.equal(findDate('October 12, 2026', TODAY, 'past'), '2026-10-12');
+  assert.equal(findDate('12 October 2025', TODAY, 'past'), '2025-10-12');
+  assert.equal(findDate('November 28, 2026', TODAY, 'past'), null); // after today (20 Nov 2026): asked again
+  assert.equal(findDate('Bill வந்து நேத்து, November 28, 2026.', TODAY, 'past'), null);
+  assert.equal(findDate('November 30 2026', TODAY, 'future'), '2026-11-30');
+  assert.equal(findDate('November 30 2025', TODAY, 'future'), null);
+  assert.equal(parseAmount('October 12 2026 bill 40000')?.value, 40000);
 });

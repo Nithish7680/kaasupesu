@@ -121,12 +121,15 @@ const RELATIVE = [
 ];
 const monthNumber = (word) => MONTH_KEYS.indexOf(word.slice(0, 3)) + 1;
 
+const YEAR = '(?:\\s(20\\d{2}))?';
+const withYear = (expr, year) => (year ? { ...expr, year: Number(year) } : expr);
+
 export function parseDateExpr(text) {
   const t = normalise(text);
-  const dayFirst = t.match(new RegExp(`\\b(\\d{1,2})${ORDINAL}\\s(?:of\\s)?${MONTH}\\b`));
-  if (dayFirst) return { day: Number(dayFirst[1]), month: monthNumber(dayFirst[2]) };
-  const monthFirst = t.match(new RegExp(`\\b${MONTH}\\s(\\d{1,2})${ORDINAL}\\b`));
-  if (monthFirst) return { day: Number(monthFirst[2]), month: monthNumber(monthFirst[1]) };
+  const dayFirst = t.match(new RegExp(`\\b(\\d{1,2})${ORDINAL}\\s(?:of\\s)?${MONTH}${YEAR}\\b`));
+  if (dayFirst) return withYear({ day: Number(dayFirst[1]), month: monthNumber(dayFirst[2]) }, dayFirst[3]);
+  const monthFirst = t.match(new RegExp(`\\b${MONTH}\\s(\\d{1,2})${ORDINAL}${YEAR}\\b`));
+  if (monthFirst) return withYear({ day: Number(monthFirst[2]), month: monthNumber(monthFirst[1]) }, monthFirst[3]);
   const dayOnly = t.match(new RegExp(`\\b(\\d{1,2})${ORDINAL}\\s${DAY_WORD}\\b`))
     ?? t.match(/\b(\d{1,2})\s(?:kulla|kkulla|ku|kku|tak|ko)\b/)
     ?? t.match(/\b(\d{1,2})(?:st|nd|rd|th)\b/);
@@ -144,6 +147,12 @@ const addDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY_MS
 
 function resolveWithMonth(expr, today, direction) {
   const now = parseIso(today);
+  if (expr.year) {
+    // A said year is kept. A bill date after today, or a promise before it, can't be right, so it is asked again.
+    const said = { y: expr.year, m: expr.month, d: expr.day };
+    const wrongWay = direction === 'past' ? toIso(said) > today : toIso(said) < today;
+    return isValid(said) && !wrongWay ? toIso(said) : null;
+  }
   const sameYear = { y: now.y, m: expr.month, d: expr.day };
   const iso = toIso(sameYear);
   const shift = (direction === 'past' && iso > today) ? -1 : (direction === 'future' && iso < today) ? 1 : 0;
@@ -199,9 +208,19 @@ export function findUnknownBusiness(text, ownerBusiness = '') {
 }
 
 const LANGUAGE_WORDS = { hindi: 'hi', tamil: 'ta', english: 'en' };
+const NATIVE_LANGUAGE_WORDS = [
+  ['ஹிந்தி', 'hi'], ['இந்தி', 'hi'], ['हिंदी', 'hi'], ['हिन्दी', 'hi'], ['தமிழ்', 'ta'], ['तमिल', 'ta'],
+  ['இங்கிலீஷ்', 'en'], ['ஆங்கில', 'en'], ['इंग्लिश', 'en'], ['अंग्रेज़ी', 'en'], ['अंग्रेजी', 'en'],
+];
+
+// The language named last wins, as with contacts ("English illa, Hindi-la"); Tamil-script and Devanagari names count.
 export function findLanguage(text) {
-  const m = normalise(text).match(/\b(hindi|tamil|english)\b/);
-  return m ? LANGUAGE_WORDS[m[1]] : null;
+  const roman = [...normalise(text).matchAll(/\b(hindi|tamil|english)\b/g)].at(-1);
+  if (roman) return LANGUAGE_WORDS[roman[1]];
+  const raw = String(text ?? '');
+  const [native] = NATIVE_LANGUAGE_WORDS.map(([word, code]) => ({ at: raw.lastIndexOf(word), code }))
+    .filter(({ at }) => at >= 0).sort((a, b) => b.at - a.at);
+  return native?.code ?? null;
 }
 
 export const digitsIn = (text) => String(text ?? '').replace(/\D/g, '');
