@@ -531,7 +531,7 @@ function renderWhatsAppBill(bill, contact, state) {
   return `<article class="card wa" aria-label="Simulated WhatsApp bill">
     <p class="muted small">Simulated WhatsApp message to ${esc(contact.name)}. Nothing is sent.</p>
     <strong>${esc(OWNER.business)} · Bill</strong>
-    <p>₹${rupees(bill.amount)} · billed ${dayMonth(bill.billDate)} · promised ${dayMonth(state.promisedDate)}</p>
+    <p><span class="amt">₹${rupees(bill.amount)}</span> · billed ${dayMonth(bill.billDate)} · promised ${dayMonth(state.promisedDate)}</p>
     <button type="button" disabled title="Simulated in the prototype">Pay now (UPI)</button>
   </article>`;
 }
@@ -566,7 +566,7 @@ function renderBill(bill) {
       <div><strong>${esc(contact.name)}</strong> · ${esc(contact.business)}</div>
       <span class="status s-${status.toLowerCase().replace(/\s+/g, '-')}">${esc(status)}</span>
     </header>
-    <p>₹${rupees(bill.amount)} · billed ${dayMonth(bill.billDate)} · ${daysBetween(bill.billDate, TODAY)} days${promised}</p>
+    <p><span class="amt">₹${rupees(bill.amount)}</span> <span class="meta">billed ${dayMonth(bill.billDate)} · ${daysBetween(bill.billDate, TODAY)} days${promised}</span></p>
     <div class="row">
       <button type="button" data-action="call-bill" data-bill="${esc(bill.id)}">${calledBefore ? 'Call again' : 'Call'}</button>
       ${toggle}

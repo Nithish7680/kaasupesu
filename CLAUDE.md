@@ -171,11 +171,13 @@ decisions and the verification log instead of copying them.
 - **A year said with a date is kept (29 Nov)**: a bill date after today (20 Nov 2026), such as "November 28, 2026",
   is asked again. Before, it moved to the year before, so a bill from the day before became a year old and the
   buyer heard the MSME law line. A date said without a year still resolves to the most recent past date.
-- **A calmer UI, CSS only (29 Nov)**: neutral surfaces with the brand green as the one accent, one corner-radius
-  scale, the mic as the main action (full width above the text box), the call as a transcript with hairlines, and
-  readable disabled buttons; a press and the live mic move, and neither does under reduced motion. From the owner's
-  taste skill (its product-UI parts: it is written for landing pages) and a Fable review of the CSS. The DOM, IDs
-  and visible text are unchanged, except that an empty summary value reads "None" instead of a dash.
+- **A bill-book look, not a template (29 Nov)**: the owner said the first refresh still looked AI-generated, so the
+  same-everywhere rounded boxes went. Bills are ruled rows with the amount in monospace, not cards; a status is
+  coloured text, not a pill; the tabs are underlined; the quick inputs are quiet "demo" links; times, dates and the
+  status line are monospace. Ink is the action colour, and haldi (turmeric) yellow marks only the mic and what the
+  owner and the buyer said. System fonts only, so no font file reaches the server or the image. The mic stays the
+  main action, a press and the live mic move (not under reduced motion), and an empty summary value reads "None".
+  The header adds the Tamil name, காசு பேசு, and a bill's amount is its own span; IDs and checked text are unchanged.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -270,6 +272,11 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-29, the bill-book look: screenshots viewed at 390 px (the read-back, Bills light and dark, the summary,
+  the ended call light and dark, a bill with its calls open), at 500 px (the read-back), at 540 px (a call in
+  progress, with the sample replies as "demo" links) and at 1280 px (the summary). `npm test` **77/77**; the
+  scripted-demo browser check **8/8** (no tab scrolls sideways at 375 px); the judge view **9/9**.
 
 - 2026-11-29, the UI refresh: screenshots of five states (start, read-back, call, summary, Bills) at 390 px in
   light and dark, before and after. After: `npm test` **77/77**; the scripted-demo browser check **8/8** with a new
