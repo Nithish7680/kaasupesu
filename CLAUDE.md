@@ -220,6 +220,8 @@ decisions and the verification log instead of copying them.
   `vercel.json`, so no font comes from another site. The wide layout fits itself to the window, as browser zoom
   would: it is laid out for about 1300 by 990 px and scales down on a smaller screen (75% on the owner's 1322 by 746
   window, the zoom the owner chose by hand), never below 65% and never above 100%; narrow windows stack instead.
+  The owner then asked for tablet size: the frames are 520 px wide with a hole-punch camera, so both conversations
+  show more lines, and the layout is sized for about 1560 by 990 px.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -314,6 +316,10 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, tablet-sized frames: the page fits with no scrolling at 1322x746 (zoom 0.75) up to 1920x1080 (1);
+  a window-sized screenshot at 1328x741 in the middle of the call viewed. `npm test` **81/81**; the typed demo
+  at 1328 px and at 375 px, the judge view and the dictation check pass.
 
 - 2026-11-30, fit to the window: at 1322x746, 1280x720, 1440x900, 1512x982 and 1920x1080 the page fits with no
   scrolling (zoom 0.75, 0.73, 0.91, 0.99, 1); at 390 px the phones stack at full size. A window-sized screenshot at

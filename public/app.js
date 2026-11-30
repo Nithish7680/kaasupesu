@@ -563,7 +563,7 @@ function renderBuyer() {
     return `<div class="lock">
       <p class="lock-time">${esc(clockNow())}</p>
       <p class="lock-date">${esc(LOCK_DATE)}</p>
-      <p class="lock-note"><strong>No call yet.</strong> KaasuPesu rings this phone when the owner confirms a bill in Owner chat, or presses Call on Bills.</p>
+      <p class="lock-note"><strong>No call yet.</strong> KaasuPesu rings the buyer here when the owner confirms a bill in Owner chat, or presses Call on Bills.</p>
     </div>`;
   }
   const contact = contactById(call.contactId);
@@ -728,10 +728,10 @@ $sound.addEventListener('click', () => {
   update({ sound: !app.sound });
 });
 
-// Fit the wide layout to the window, as browser zoom would: it is laid out for a window of about 1300 by 990 px,
+// Fit the wide layout to the window, as browser zoom would: it is laid out for a window of about 1560 by 990 px,
 // and a laptop screen is smaller, so it scales down (to 75% on a 1322 by 746 window). Narrow windows stack the
 // phones instead and keep full size. --screen-h is the window height in zoomed pixels, for the phones' height.
-const LAYOUT_SIZE = { width: 1300, height: 990 };
+const LAYOUT_SIZE = { width: 1560, height: 990 };
 const WIDE_FROM = 1181; // the width at which the story sits beside the phones (index.html's media query)
 const SMALLEST_FIT = 0.65;
 
