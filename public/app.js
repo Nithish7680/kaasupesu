@@ -16,6 +16,7 @@ const MIN_RECORDING_MS = 1000; // a recording under one second counts as a faile
 const SILENCE_SECONDS = 8; // what the "stay silent" button stands for
 const SPEECH_TIMEOUT_MS = 20000;
 const TOAST_MS = 4000;
+const WA_NOTICE_MS = 6000; // how long the WhatsApp notification stays on the buyer's phone
 const DICTATION_SEND_MS = 800; // Wispr Flow puts its transcript in the box in one go; send it once it has settled
 // Typing adds one character per input event; a dictation app such as Wispr Flow inserts the whole transcript at once.
 const DICTATED_INPUTS = new Set(['insertFromPaste', 'insertFromDrop', 'insertReplacementText']);
@@ -39,6 +40,7 @@ const STACKED = window.matchMedia('(max-width: 819px)'); // the two phones stack
 const $mode = document.getElementById('mode');
 const $sound = document.getElementById('sound');
 const $toast = document.getElementById('toast');
+const $waNotice = document.getElementById('wa-notice');
 const $tabs = document.querySelectorAll('[data-tab]');
 
 let app = {
@@ -81,6 +83,21 @@ function notice(message) {
   $toast.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $toast.hidden = true; }, TOAST_MS);
+}
+
+// The notification the buyer's phone shows when KaasuPesu sends the bill on WhatsApp (simulated, like the bill).
+// It sits outside the buyer's screen, which re-renders on every change, so it drops in once and leaves on its own.
+let waNoticeTimer = null;
+function notifyWhatsApp(bill, state) {
+  $waNotice.innerHTML = `<div>
+      <p class="wa-app">WhatsApp · now</p>
+      <strong>${esc(OWNER.business)}</strong>
+      <p class="wa-msg">Bill of ₹${rupees(bill.amount)} (${dayMonth(bill.billDate)}). Pay by ${dayMonth(state.promisedDate)} with the UPI link.</p>
+    </div>
+    <span class="avatar" aria-hidden="true">${esc(initials(OWNER.business))}</span>`;
+  $waNotice.classList.add('show');
+  clearTimeout(waNoticeTimer);
+  waNoticeTimer = setTimeout(() => { $waNotice.classList.remove('show'); }, WA_NOTICE_MS);
 }
 
 async function postJson(url, body) {
@@ -419,6 +436,7 @@ function applyCall(input) {
   const at = elapsed(call);
   const silent = input.kind === 'silence' ? [{ who: 'buyer', text: '(no answer)', at: input.at, silent: true }] : [];
   const next = { ...call, state, turns: [...call.turns, ...silent, ...replies.map((line) => ({ who: 'agent', line, at }))] };
+  if (state.billSent && !call.state.billSent) notifyWhatsApp(ctx.bill, state);
   if (!state.ended) {
     update({ call: next });
     speakAll(replies);

@@ -19,7 +19,7 @@
     --page: #f2b200; --page-glow: #ffd54d; --page-ink: #161616; --page-muted: #4a3a00;
     --bg: #f7f7f4; --field: #ffffff; --ink: #161616; --muted: #5d5d58; --line: #dddcd6; --soft: #ecebe6;
     --accent: #f2b200; --on-accent: #161616; --mine: #fbeec4; --ok: #1d6a3b; --warn: #b3261e; --live: #b42318;
-    --bar: #161616; --on-bar: #f7f7f4; --wa: #d9fdd3; --bezel: #161616;
+    --bar: #161616; --on-bar: #f7f7f4; --wa: #d9fdd3; --wa-app: #25d366; --bezel: #161616;
     --sans: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
     --r: 8px;
@@ -183,6 +183,14 @@
   .wa { align-self: flex-start; max-width: 92%; background: var(--wa); border-radius: 12px 12px 12px 4px; padding: 10px 12px; box-shadow: 0 1px 1px rgb(0 0 0 / 0.08); }
   .wa .muted { color: color-mix(in srgb, var(--ink) 62%, transparent); }
   .wa button:disabled { background: var(--ink); color: var(--bg); border: 0; border-radius: 999px; cursor: default; }
+  /* The WhatsApp notification that drops in at the top of the buyer's phone when the bill is sent */
+  .wa-notice { position: absolute; top: 38px; left: 10px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 12px; background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.45); visibility: hidden; opacity: 0; transform: translateY(-140%); }
+  .wa-notice.show { visibility: visible; opacity: 1; transform: none; }
+  .wa-notice > div { flex: 1; min-width: 0; }
+  .wa-app { margin: 0 0 2px; display: flex; align-items: center; gap: 6px; font: 600 0.72rem var(--mono); color: var(--muted); }
+  .wa-app::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--wa-app); }
+  .wa-notice strong { display: block; font-size: 0.95rem; }
+  .wa-msg { margin: 0; font-size: 0.88rem; color: var(--muted); }
 
   .turns { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .turn { display: grid; grid-template-columns: 3rem 1fr; gap: 6px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
@@ -223,6 +231,8 @@
     button:active:not(:disabled) { transform: scale(0.97); }
     .composer .mic.live { animation: live-ring 1.2s ease-in-out infinite; }
     .steps li { transition: background-color 200ms ease-out, color 200ms ease-out; }
+    .wa-notice { transition: transform 360ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 240ms ease-out, visibility 0s linear 360ms; }
+    .wa-notice.show { transition-delay: 0s; }
   }
 </style>
 </head>
@@ -273,6 +283,7 @@
       <div class="device">
         <div class="statusbar" aria-hidden="true"><span data-clock></span><span>4G ▮▮▯</span></div>
         <div class="screen" id="buyer-screen"></div>
+        <div class="wa-notice" id="wa-notice" role="status"></div>
       </div>
     </section>
   </main>

@@ -28,8 +28,8 @@ owner's (Owner chat and Bills) and the buyer's (KaasuPesu's call and the WhatsAp
    bill back. Say **"Aamaa"** to confirm.
 2. **Call.** KaasuPesu phones Ramesh in Hindi on the buyer's phone, and the cursor moves to the buyer's box. You play Ramesh: speak
    with Wispr Flow, or tap the mic, and say *"30 tareekh tak kar denge"*
-   (or tap the sample reply). It repeats the date and offers the bill; say *"haan, bhej do"* and the simulated
-   WhatsApp bill with a UPI button appears.
+   (or tap the sample reply). It repeats the date and offers the bill; say *"haan, bhej do"*: a WhatsApp
+   notification drops in on the buyer's phone, and the simulated WhatsApp bill with a UPI button appears.
 3. **Summary.** In Owner chat, on the owner's phone, there is a Tanglish voice note and a summary card; "Promise at 0:xx" replays
    that moment of the call.
 4. **Bills.** On the owner's Bills tab, "Call again" on Priya's missed promise rings the buyer's phone in Tamil. John's 66-day-old bill gets the line about
