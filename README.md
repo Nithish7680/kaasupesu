@@ -6,8 +6,6 @@ reports back with a short summary the owner can read instead of replaying the ca
 
 Calls and WhatsApp messages are simulated in this prototype; nothing real is sent.
 
-**Live link, no install:** https://kaasupesu.vercel.app (open it in desktop Chrome; it runs without keys, as below).
-
 ## Try it in two minutes
 
 One command, with Docker and no keys:

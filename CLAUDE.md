@@ -91,7 +91,9 @@ any file or in the history; there are 2,752 lines of code, and every commit is f
    `npm start` and the OpenAI and ElevenLabs keys on; aim for 2:50; upload to YouTube as Public (the email says public, the rules
    allow unlisted too; public meets both), with "made for kids" set to no, and paste the youtu.be share link.
    Check: YouTube shows 3:00 or less, and the link plays in a private window.
-9. ✅ **Live link, optional** (done 30 Nov: https://kaasupesu.vercel.app, from GitHub `f0c5334`, no keys). It goes in the form, so it must be ready before
+9. ⬜ **Live link, optional** (30 Nov: the first one, on the Vercel account connected to Claude, was deleted at the
+   owner's request; the owner will import the GitHub repo into their own Vercel account, and `vercel.json` makes that
+   work with no settings and no keys; put its link in the README and the form). It goes in the form, so it must be ready before
    Submit; leaving it out never counts against us. Route: the app's static files on Vercel, the form's own
    example host: without keys the app needs no server, and HTTPS lets judges use the microphone. Check: it opens
    in a private window, the typed and the spoken demo both work, and it stays up until 2 Dec.
@@ -311,7 +313,8 @@ Record what was run, when, and the result. Newest first.
   no functions, no environment variables): https://kaasupesu.vercel.app answers signed out; the page and the four
   modules load as JavaScript, `/api/config` answers all false, and `/server.js`, `/.env`, `/CLAUDE.md` and
   `/package.json` answer 404. The typed demo against the live link **10/10** at 1280 px with zero console errors,
-  and the dictation check passes there too.
+  and the dictation check passes there too. Later that day the owner deleted that Vercel project, to host the live
+  link on their own account, and the link came out of the README.
 
 - 2026-11-30, two phones: `npm test` **81/81**; the typed demo **10/10** at 375 px and at 1280 px; the judge view
   **9/9**; the dictation check **5/5**, with a new one where every line arrives in one go as Wispr Flow sends it:
