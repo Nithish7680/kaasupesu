@@ -177,7 +177,9 @@ decisions and the verification log instead of copying them.
   again in Hindi. "pannu" alone counts as a yes, so before this KaasuPesu called in the old language. Language
   names count in Tamil script and Devanagari too ("ஹிந்தியில்", "हिंदी"), and the one named last wins. Naming the
   language already read back is not a correction (30 Nov), so "ஹிந்தியில் call பண்ணுவியா?" at a Hindi read-back
-  starts the call. A yes counts in whichever script Wispr Flow chose: "आमा" (aamaa in Devanagari), "पन्नु", and any
+  starts the call, and so does restating it with no yes or no word ("ரமேஷுக்கு ஹிந்தி."), since that confirms what was
+  read back. A yes counts in whichever script Wispr Flow chose: "आमा" (aamaa in Devanagari), "पन्नु", "कल्पना" (how
+  Flow wrote "call pannu" twice), and any
   Tamil form that starts with பண்ணு or பண்ணட்டு ("பண்ணுவியா?", "பண்ணட்டுமா?"); the negative forms ("பண்ணாதே",
   "பண்ணல") start differently, and any no-word still wins first.
 - **A year said with a date is kept (29 Nov)**: a bill date after today (20 Nov 2026), such as "November 28, 2026",
@@ -381,6 +383,14 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, the owner's fourth rehearsal: at the Hindi read-back, "हिंदी ले, कल्पना।" (Flow's "Hindi-le, call
+  pannu") and "ரமேஷுக்கு ஹிந்தி." were read back again. A test with both, written first, failed ("unclear"); after
+  "कल्पना" as a yes and restating the read-back language as a yes, `npm test` **94/94** ("hmm" is still asked
+  again, "ஹிந்தி இல்ல" still corrects, "Tamil" still reads back in Tamil). In the browser all six native-script
+  answers from the two rehearsals open the Hindi call with zero console errors; the typed demo at 1328 px and 375
+  px, the judge view and the dictation check pass. Seen but not changed: at "Forty thousand-aa, fourteen
+  thousand-aa?", Flow wrote "44040000", which the read-back showed as ₹4,40,40,000 for the owner to correct.
 
 - 2026-11-30, the owner's third rehearsal: at "Ramesh-ku Hindi-la call pannattuma?", Wispr Flow wrote the owner's
   yes as "आमा कल बना।" and "आमा, कल्पना हिन्दीले कल्पना।", then the owner tried "இந்தியில் call பண்ணட்டுமா?" and

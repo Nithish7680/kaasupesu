@@ -254,6 +254,20 @@ test('the owner\'s third rehearsal: a yes Wispr Flow wrote in Devanagari or Tami
   }
 });
 
+test('the owner\'s fourth rehearsal: "कल्पना" (Wispr Flow\'s "call pannu") and restating the language are a yes', () => {
+  const note = 'Delhi-la Sharma Garments kitta ₹40,000 baakki irukku. October 12 bill. Avanga accountant Ramesh-ku call pannu.';
+  assert.equal(classifyConfirm('कल्पना'), 'yes');
+  for (const text of ['हिंदी ले, कल्पना।', 'ரமேஷுக்கு ஹிந்தி.', 'Hindi']) {
+    const { out } = runOwner([say(note), say(text, 'voice')]);
+    assert.equal(out[1].events[0]?.type, 'billReady', text);
+    assert.equal(out[1].events[0].bill.language, 'hi', text);
+  }
+  for (const text of ['hmm', 'ஹிந்தி இல்ல', 'Tamil']) {
+    const { out } = runOwner([say(note), say(text, 'voice')]);
+    assert.equal(out[1].events.length, 0, text); // asked again, corrected or read back in Tamil: never a call
+  }
+});
+
 test('a native-script yes with "later", "wait" or "wrong" in it is not a yes', () => {
   for (const text of ['जी, बाद में भेजना', 'ठीक है, रुको', 'हाँ पर बिल गलत है', 'சரி, அப்புறம் பண்ணலாம்', 'சரி, பிறகு', 'தப்பு']) {
     assert.equal(classifyConfirm(text), 'no', text);

@@ -188,7 +188,8 @@ function onReadBackAnswer(state, input, ctx) {
   const answer = classifyConfirm(input.text);
   if (answer === 'no') return result({ ...state, step: 'correcting' }, [ownerLines.whatToChange()]);
   const view = readBackView(state.draft, ctx);
-  if (answer !== 'yes') return result(state, [ownerLines.readBack(view)]); // "hmm" is asked again
+  // Restating the language already read back ("ரமேஷுக்கு ஹிந்தி.") confirms it; "hmm" is asked again.
+  if (answer !== 'yes' && !sameLanguage) return result(state, [ownerLines.readBack(view)]);
   const d = state.draft;
   const bill = {
     id: `b-${d.contactId}-${d.billDate}`, contactId: d.contactId, amount: d.amount, billDate: d.billDate,

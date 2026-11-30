@@ -259,10 +259,11 @@ const NATIVE_NO_WORDS = new Set([
   'கேன்சல்', 'ஸ்டாப்', 'வெயிட்',
   'नहीं', 'नही', 'मत', 'बाद', 'रुको', 'रुकिए', 'रुकें', 'गलत', 'ग़लत', 'नो', 'कैंसल', 'स्टॉप', 'वेट',
 ]);
-// Wispr Flow may also write the owner's Tamil "aamaa" and "pannu" in Devanagari ("आमा कल बना" for "aamaa, call pannu").
+// Wispr Flow may also write the owner's Tamil "aamaa" and "pannu" in Devanagari ("आमा कल बना" for "aamaa, call pannu",
+// and "कल्पना", twice in rehearsals, for "call pannu").
 const NATIVE_YES_WORDS = new Set([
   'ஆமா', 'ஆமாம்', 'சரி', 'பண்ணு', 'பண்ணுங்க', 'அனுப்புங்க', 'हाँ', 'हां', 'जी', 'ठीक', 'भेज', 'भेजो', 'भेजिए',
-  'आमा', 'आमां', 'आम्मा', 'आमाम', 'पन्नु', 'पण्णु',
+  'आमा', 'आमां', 'आम्मा', 'आमाम', 'पन्नु', 'पण्णु', 'कल्पना',
 ]);
 // Tamil "do it" in any form ("பண்ணுவியா?", "பண்ணட்டுமா?"); the negative forms ("பண்ணாதே", "பண்ணல") start differently.
 const NATIVE_YES_PREFIXES = ['பண்ணு', 'பண்ணட்டு'];
