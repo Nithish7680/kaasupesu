@@ -175,7 +175,11 @@ decisions and the verification log instead of copying them.
   the rules fill the gap.
 - **At the read-back, a correction in the answer is applied first (29 Nov)**: "Hindi-la call pannu" reads back
   again in Hindi. "pannu" alone counts as a yes, so before this KaasuPesu called in the old language. Language
-  names count in Tamil script and Devanagari too ("ஹிந்தியில்", "हिंदी"), and the one named last wins.
+  names count in Tamil script and Devanagari too ("ஹிந்தியில்", "हिंदी"), and the one named last wins. Naming the
+  language already read back is not a correction (30 Nov), so "ஹிந்தியில் call பண்ணுவியா?" at a Hindi read-back
+  starts the call. A yes counts in whichever script Wispr Flow chose: "आमा" (aamaa in Devanagari), "पन्नु", and any
+  Tamil form that starts with பண்ணு or பண்ணட்டு ("பண்ணுவியா?", "பண்ணட்டுமா?"); the negative forms ("பண்ணாதே",
+  "பண்ணல") start differently, and any no-word still wins first.
 - **A year said with a date is kept (29 Nov)**: a bill date after today (20 Nov 2026), such as "November 28, 2026",
   is asked again. Before, it moved to the year before, so a bill from the day before became a year old and the
   buyer heard the MSME law line. A date said without a year still resolves to the most recent past date.
@@ -377,6 +381,14 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, the owner's third rehearsal: at "Ramesh-ku Hindi-la call pannattuma?", Wispr Flow wrote the owner's
+  yes as "आमा कल बना।" and "आमा, कल्पना हिन्दीले कल्पना।", then the owner tried "இந்தியில் call பண்ணட்டுமா?" and
+  "ஹிந்தியில் call பண்ணுவியா?"; each got the read-back again. A test with those four lines, written first, failed
+  ("unclear"); after the Devanagari and Tamil yes forms it still failed for the three that name Hindi, which counted
+  as a correction; after the same-language rule, `npm test` **93/93**, and each of the four, dropped into the box in
+  one go as Wispr Flow does, opens the Hindi call to Ramesh in the browser with zero console errors. The typed demo
+  at 1328 px and 375 px, the judge view and the dictation check pass.
 
 - 2026-11-30, the live link with the owner's keys (pushed `a7e207e`; the keys are in the Vercel project's
   Production environment): `/api/config` answers `tts` and `llm` on; a bad language is a 400 from the function; a

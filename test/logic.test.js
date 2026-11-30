@@ -240,6 +240,20 @@ test('yes and no in Tamil and Devanagari script, as Wispr may write them', () =>
   for (const text of ['இல்ல', 'வேண்டாம்', 'नहीं', 'मत भेजो']) assert.equal(classifyConfirm(text), 'no', text);
 });
 
+test('the owner\'s third rehearsal: a yes Wispr Flow wrote in Devanagari or Tamil script starts the call', () => {
+  // At "Ramesh-ku Hindi-la call pannattuma?" Wispr Flow wrote the owner's "Aamaa, call pannu" in Devanagari, then
+  // the owner tried in Tamil script; each was read back again.
+  const said = ['आमा कल बना।', 'आमा, कल्पना हिन्दीले कल्पना।', 'இந்தியில் call பண்ணட்டுமா?', 'ஹிந்தியில் call பண்ணுவியா?'];
+  for (const text of [...said, 'पन्नु']) assert.equal(classifyConfirm(text), 'yes', text);
+  for (const text of ['call பண்ணாதே', 'இல்ல, call பண்ணட்டுமா?', 'आमा, पर अभी नहीं']) assert.notEqual(classifyConfirm(text), 'yes', text);
+  const note = 'Delhi-la Sharma Garments kitta ₹40,000 baakki irukku. October 12 bill. Avanga accountant Ramesh-ku call pannu.';
+  for (const text of said) {
+    const { out } = runOwner([say(note), say(text, 'voice')]);
+    assert.equal(out[1].events[0]?.type, 'billReady', text);
+    assert.equal(out[1].events[0].bill.language, 'hi', text);
+  }
+});
+
 test('a native-script yes with "later", "wait" or "wrong" in it is not a yes', () => {
   for (const text of ['जी, बाद में भेजना', 'ठीक है, रुको', 'हाँ पर बिल गलत है', 'சரி, அப்புறம் பண்ணலாம்', 'சரி, பிறகு', 'தப்பு']) {
     assert.equal(classifyConfirm(text), 'no', text);

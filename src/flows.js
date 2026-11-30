@@ -178,9 +178,12 @@ const DRAFT_FIELDS = ['contactId', 'unknownName', 'amount', 'billDate', 'languag
 const hasChanged = (draft, before) => DRAFT_FIELDS.some((key) => draft[key] !== before[key]);
 
 // A correction in the answer ("Hindi-la call pannu") is applied and read back first: "pannu" alone counts as a yes,
-// and would call in the old language.
+// and would call in the old language. Naming the language already read back ("ஹிந்தியில் call பண்ணுவியா?" at a
+// Hindi read-back) is not a correction, so its yes counts.
 function onReadBackAnswer(state, input, ctx) {
-  const draft = mergeFields(state.draft, readFields(input, ctx), input.source);
+  const fields = readFields(input, ctx);
+  const sameLanguage = fields.language === readBackView(state.draft, ctx).language;
+  const draft = mergeFields(state.draft, sameLanguage ? { ...fields, language: null } : fields, input.source);
   if (hasChanged(draft, state.draft)) return askNext({ ...state, draft }, ctx);
   const answer = classifyConfirm(input.text);
   if (answer === 'no') return result({ ...state, step: 'correcting' }, [ownerLines.whatToChange()]);
