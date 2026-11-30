@@ -130,13 +130,46 @@ export function speakAmounts(text, lang) {
   });
 }
 
+// --- Saying dates aloud ---------------------------------------------------------------------------
+// Checked the same way (30 Nov). The Tamil voice ran a bare day into the next word ("October 12 பில்" came back as
+// "பனிரெண்டுபில்", "November 30-க்குள்ள" garbled) and read "அக்டோபர் 12-ஆம் தேதி" right every time. The Hindi voice
+// garbled the English month ("तो, 30 November" came back as "तो तूस नोवेंबो") and read "तीस नवंबर" right. English
+// gets an ordinal ("30th November"), which it reads as "thirtieth".
+
+const TAMIL_MONTHS = ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
+const HINDI_MONTHS = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+const HINDI_DAYS = ['', 'एक', 'दो', 'तीन', 'चार', 'पाँच', 'छह', 'सात', 'आठ', 'नौ', 'दस', 'ग्यारह', 'बारह', 'तेरह', 'चौदह', 'पंद्रह',
+  'सोलह', 'सत्रह', 'अठारह', 'उन्नीस', 'बीस', 'इक्कीस', 'बाईस', 'तेईस', 'चौबीस', 'पच्चीस', 'छब्बीस', 'सत्ताईस', 'अट्ठाईस', 'उनतीस', 'तीस', 'इकतीस'];
+const MONTH_NAMES = MONTHS.join('|');
+// "12 October" or "October 12", with an ending such as "-க்குள்ள" or "-னு" that the line joins on
+const WRITTEN_DATE = new RegExp(`(?<!\\d)(?:(\\d{1,2}) (${MONTH_NAMES})|(${MONTH_NAMES}) (\\d{1,2}))(?!\\d)(-[^\\s.,!?।]+)?`, 'g');
+
+const ordinal = (day) => {
+  const teen = day % 100 >= 11 && day % 100 <= 13;
+  return `${day}${teen ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[day % 10] ?? 'th')}`;
+};
+const tamilEnding = (ending) => (ending.startsWith('னு') ? `ன்${ending}` : ending); // தேதி + னு → தேதின்னு
+
+export function speakDates(text, lang) {
+  return text.replace(WRITTEN_DATE, (_, dayFirst, monthAfter, monthFirst, dayAfter, ending = '') => {
+    const day = Number(dayFirst ?? dayAfter);
+    const month = MONTHS.indexOf(monthAfter ?? monthFirst);
+    if (lang === 'ta') return `${TAMIL_MONTHS[month]} ${day}-ஆம் தேதி${tamilEnding(ending.slice(1))}`;
+    if (lang === 'hi') return `${HINDI_DAYS[day]} ${HINDI_MONTHS[month]}${ending}`;
+    return dayFirst ? `${ordinal(day)} ${MONTHS[month]}${ending}` : `${MONTHS[month]} ${ordinal(day)}${ending}`;
+  });
+}
+
+// What a voice is given: the line with its amounts and dates written the way that voice reads them right.
+const forVoice = (text, lang) => speakDates(speakAmounts(text, lang), lang);
+
 // --- Lines to the owner (Tanglish on screen, Tamil script for a Tamil voice) -------------------------
 
 const LANGUAGE_NAMES = { hi: ['Hindi', 'ஹிந்தி'], ta: ['Tamil', 'தமிழ்'], en: ['English', 'இங்கிலீஷ்'] };
 const SAID = { he: ['sonnaru', 'சொன்னாரு'], she: ['sonnaanga', 'சொன்னாங்க'], they: ['sonnaanga', 'சொன்னாங்க'] };
 
 function ownerLine(key, text, tamil) {
-  return { key, text, gloss: null, speak: { lang: 'ta-IN', text: speakAmounts(tamil, 'ta') }, fallback: speakAmounts(text, 'en') };
+  return { key, text, gloss: null, speak: { lang: 'ta-IN', text: forVoice(tamil, 'ta') }, fallback: forVoice(text, 'en') };
 }
 const spokenDigits = (groups) => groups.split(' ').map((group) => group.split('').join(' ')).join(', ');
 
@@ -294,5 +327,5 @@ export function buyerLine(key, language, vars) {
   const entry = BUYER[key];
   const gloss = entry.en(vars);
   const text = (entry[language] ?? entry.en)(vars);
-  return { key, text, gloss, speak: { lang: `${language}-IN`, text: speakAmounts(text, language) }, fallback: speakAmounts(gloss, 'en') };
+  return { key, text, gloss, speak: { lang: `${language}-IN`, text: forVoice(text, language) }, fallback: forVoice(gloss, 'en') };
 }

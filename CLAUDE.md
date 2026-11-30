@@ -198,6 +198,11 @@ decisions and the verification log instead of copying them.
   gets words with "rupees" after ("two lakh fifty thousand rupees"), as Indian English says it and as ElevenLabs
   advises (spell numbers out); Hindi and Tamil keep the digits with their own unit words (2 लाख 50 हज़ार,
   2 லட்சத்து 50 ஆயிரம், ஒரு கோடி), which each voice reads in its own language. The browser voice gets the English form.
+- **Dates are spoken the way each voice reads them (30 Nov)**, checked the same way as amounts, while the screen
+  keeps "October 12". Tamil gets the month in Tamil script and "N-ஆம் தேதி" ("அக்டோபர் 12-ஆம் தேதி", with endings
+  joined: "தேதிக்குள்ள", "தேதின்னு"): a bare day ran into the next word ("பனிரெண்டுபில்") or came back garbled.
+  Hindi gets the day as a word and the month in Devanagari ("तीस नवंबर"): "तो, 30 November" came back as "तो तूस
+  नोवेंबो". English gets an ordinal ("30th November", read "thirtieth"). The browser voice gets the English form.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -292,6 +297,12 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, date pronunciation: two tests written first failed; after `speakDates`, `npm test` **81/81**; the
+  typed demo, the judge view and the dictation check pass. Live (ElevenLabs, transcribed by OpenAI's two models):
+  "அக்டோபர் 20-ஆம் தேதி" and "நவம்பர் 15-ஆம் தேதி" come back as இருபதாம் and பதினைந்தாம் தேதி; the 12th came back right in
+  one run and blurred in another (the voice varies between takes). Short lines ("तो, तीस नवंबर।", "So, 30th
+  November.") transcribe unreliably either way, so they need a listen, not a transcript.
 
 - 2026-11-30, rupee pronunciation: two tests written first failed; after `speakAmounts`, `npm test` **79/79**; the
   typed demo 10/10, the judge view 9/9, the dictation check 4/4. Live: the app's own new lines, spoken by ElevenLabs
