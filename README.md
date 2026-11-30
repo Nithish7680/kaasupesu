@@ -17,7 +17,8 @@ docker compose up
 Or, with Node 22 or later and no install step: `npm start`.
 
 Open **http://localhost:8787** in desktop Chrome and allow the microphone. Chrome allows the microphone only on
-`localhost` or HTTPS, so use that address rather than the machine's IP.
+`localhost` or HTTPS, so use that address rather than the machine's IP. The page shows two phones side by side: the
+owner's (Owner chat and Bills) and the buyer's (KaasuPesu's call and the WhatsApp bill); on a narrow screen they stack.
 
 1. **Owner chat.** Say: *"Delhi-la Sharma Garments kitta forty thousand baakki irukku. October 12 bill. Avanga
    accountant Ramesh-ku call pannu."* With [Wispr Flow](https://wisprflow.ai), click the text box, hold your Flow
@@ -25,13 +26,13 @@ Open **http://localhost:8787** in desktop Chrome and allow the microphone. Chrom
    tap **Say the script**.)
    Because forty thousand and fourteen thousand sound alike, KaasuPesu asks which one you said, then reads the
    bill back. Say **"Aamaa"** to confirm.
-2. **Call.** KaasuPesu phones Ramesh in Hindi, and the cursor moves to the buyer's box. You play Ramesh: speak
+2. **Call.** KaasuPesu phones Ramesh in Hindi on the buyer's phone, and the cursor moves to the buyer's box. You play Ramesh: speak
    with Wispr Flow, or tap the mic, and say *"30 tareekh tak kar denge"*
    (or tap the sample reply). It repeats the date and offers the bill; say *"haan, bhej do"* and the simulated
    WhatsApp bill with a UPI button appears.
-3. **Summary.** Back in Owner chat there is a Tanglish voice note and a summary card; "Promise at 0:xx" replays
+3. **Summary.** In Owner chat, on the owner's phone, there is a Tanglish voice note and a summary card; "Promise at 0:xx" replays
    that moment of the call.
-4. **Bills.** "Call again" on Priya's missed promise opens in Tamil. John's 66-day-old bill gets the line about
+4. **Bills.** On the owner's Bills tab, "Call again" on Priya's missed promise rings the buyer's phone in Tamil. John's 66-day-old bill gets the line about
    the MSME law's 45-day limit.
 
 Today is fixed at 20 November 2026, so the demo is the same on every run. A reload resets everything.

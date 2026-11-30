@@ -203,6 +203,12 @@ decisions and the verification log instead of copying them.
   joined: "தேதிக்குள்ள", "தேதின்னு"): a bare day ran into the next word ("பனிரெண்டுபில்") or came back garbled.
   Hindi gets the day as a word and the month in Devanagari ("तीस नवंबर"): "तो, 30 November" came back as "तो तूस
   नोवेंबो". English gets an ordinal ("30th November", read "thirtieth"). The browser voice gets the English form.
+- **Two phones side by side (30 Nov)**: the owner asked for an owner's phone and a buyer's phone, so a viewer of
+  the video sees both ends of the chase at once. The owner's phone has Owner chat (with the five demo shortcuts)
+  and Bills; the buyer's phone has KaasuPesu's call, the sample replies and the WhatsApp bill the buyer receives.
+  The Call tab is gone, and a call no longer switches screens: the cursor moves to the buyer's box, and on a narrow
+  screen the phones stack and the buyer's scrolls into view. Plain JavaScript, not React (the owner's first
+  thought): the free Vercel tier serves a static app with no build step, and the rules above say no framework.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -297,6 +303,12 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, two phones: `npm test` **81/81**; the typed demo **10/10** at 375 px and at 1280 px; the judge view
+  **9/9**; the dictation check **5/5**, with a new one where every line arrives in one go as Wispr Flow sends it:
+  the note, "forty", "Aamaa", then the cursor is in the buyer's box and "30 tareekh tak kar denge" sends itself.
+  Screenshots viewed at 1280x720 (the call opening, light; the WhatsApp bill and the summary, dark; Bills, light)
+  and at 390 px (the call opening, phones stacked).
 
 - 2026-11-30, date pronunciation: two tests written first failed; after `speakDates`, `npm test` **81/81**; the
   typed demo, the judge view and the dictation check pass. Live (ElevenLabs, transcribed by OpenAI's two models):

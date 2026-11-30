@@ -24,7 +24,13 @@ const FREE_TEXT_STEPS = new Set(['idle', 'collecting', 'correcting', 'ready']);
 const SAMPLES_BY_PHASE = { awaitDate: SAMPLE_REPLIES, awaitBillOffer: SAMPLE_YES_NO };
 const LANGUAGE_LABEL = { hi: 'Hindi', ta: 'Tamil', en: 'English' };
 
-const $screen = document.getElementById('screen');
+const $stage = document.getElementById('stage');
+const $owner = document.getElementById('owner-screen');
+const $buyer = document.getElementById('buyer-screen');
+const $buyerPhone = document.getElementById('buyer-phone');
+const $ownerLabel = document.getElementById('owner-label');
+const $buyerLabel = document.getElementById('buyer-label');
+const STACKED = window.matchMedia('(max-width: 819px)'); // the two phones stack on a narrow screen
 const $mode = document.getElementById('mode');
 const $sound = document.getElementById('sound');
 const $toast = document.getElementById('toast');
@@ -363,8 +369,16 @@ function beginCall(billId) {
     billId, contactId: contact.id, state, startedAt: performance.now(), callTime: callClock(),
     turns: replies.map((line) => ({ who: 'agent', line, at: 0 })), summary: null, callIndex: null,
   };
-  update({ call, tab: 'call', chat: [...app.chat, { who: 'note', text: `Calling ${contact.name} (${contact.business})…` }] });
+  update({ call, chat: [...app.chat, { who: 'note', text: `Calling ${contact.name} (${contact.business})…` }] });
+  moveCursor('buyer');
+  if (STACKED.matches) $buyerPhone.scrollIntoView({ block: 'start' });
   speakAll(replies);
+}
+
+// Wispr Flow types where the cursor is, so when the conversation moves to the other phone, the cursor goes with it.
+function moveCursor(form) {
+  if (!document.activeElement?.closest?.('form[data-form]')) return;
+  document.querySelector(`form[data-form="${form}"] input`)?.focus();
 }
 
 async function buyerSays(raw, source, audioUrl = null) {
@@ -408,6 +422,7 @@ function finishCall(call, ctx, replies) {
     bills,
     chat: [...app.chat, { who: 'summary', billId: call.billId, callIndex }, { who: 'bot', line: summary.voiceNote }],
   });
+  moveCursor('owner');
   speakAll(replies).then(() => speakAll([summary.voiceNote]));
 }
 
@@ -434,12 +449,12 @@ function render() {
   $mode.textContent = `${stt ? 'Wispr' : 'browser'} listening · ${tts ? 'ElevenLabs' : 'browser'} voice · ${llm ? 'GPT' : 'rules'} reading${keyNote}`;
   $sound.textContent = app.sound ? 'Sound on' : 'Sound off';
   $sound.setAttribute('aria-pressed', String(app.sound));
-  const views = { owner: renderOwner, call: renderCall, bills: renderBills };
-  $screen.innerHTML = views[app.tab]();
-  const chat = $screen.querySelector('.chat');
-  if (chat) chat.scrollTop = chat.scrollHeight;
-  // Wispr Flow types where the cursor is, so the cursor follows the conversation from the owner's box to the buyer's.
-  if (focusedForm) ($screen.querySelector(`form[data-form="${focusedForm}"] input`) ?? $screen.querySelector('form[data-form] input'))?.focus();
+  $ownerLabel.textContent = `Owner · ${OWNER.business}, ${OWNER.city}`;
+  $buyerLabel.textContent = buyerLabel();
+  $owner.innerHTML = app.tab === 'bills' ? renderBills() : renderOwner();
+  $buyer.innerHTML = renderBuyer();
+  document.querySelectorAll('.chat, .call-scroll').forEach((list) => { list.scrollTop = list.scrollHeight; });
+  if (focusedForm) document.querySelector(`form[data-form="${focusedForm}"] input`)?.focus();
 }
 
 function renderOwner() {
@@ -508,21 +523,33 @@ function renderTurn(turn, index, scope, billId = '', callIndex = '') {
   </li>`;
 }
 
-function renderCall() {
+function buyerLabel() {
+  const contact = app.call ? contactById(app.call.contactId) : null;
+  return contact ? `Buyer · ${contact.name}, ${contact.business}` : 'Buyer\'s phone';
+}
+
+// The buyer's phone: KaasuPesu's call, the buyer's replies and the WhatsApp bill the buyer receives.
+function renderBuyer() {
   const { call } = app;
-  if (!call) return '<p class="empty">No call yet. Confirm a bill in Owner chat, or press Call on the Bills screen.</p>';
+  if (!call) {
+    return '<div class="idle"><p><strong>No call yet.</strong></p><p class="muted small">When the owner confirms a bill in Owner chat, '
+      + 'or presses Call on Bills, KaasuPesu calls the buyer on this phone.</p></div>';
+  }
   const contact = contactById(call.contactId);
   const bill = billById(call.billId);
   const { language } = call.state;
   return `
     <header class="callhead">
       <div><strong>${esc(contact.name)}</strong> · ${esc(contact.business)}</div>
-      <span class="muted small">${esc(LANGUAGE_LABEL[language])} · ${esc(call.callTime)}</span>
+      <span class="muted small">${call.state.ended ? 'Call ended' : 'KaasuPesu calling'} · ${esc(LANGUAGE_LABEL[language])} · ${esc(call.callTime)}</span>
     </header>
-    <p class="muted small">Simulated call. You are ${esc(contact.name)}: reply by voice or type.</p>
-    <ol class="turns">${call.turns.map((turn, i) => renderTurn(turn, i, 'live')).join('')}</ol>
-    ${call.state.billSent ? renderWhatsAppBill(bill, contact, call.state) : ''}
-    ${call.state.ended ? renderCallEnd(call) : renderCallControls(call, language)}`;
+    <div class="call-scroll">
+      <p class="muted small">Simulated call. You are ${esc(contact.name)}: reply by voice or type.</p>
+      <ol class="turns">${call.turns.map((turn, i) => renderTurn(turn, i, 'live')).join('')}</ol>
+      ${call.state.billSent ? renderWhatsAppBill(bill, contact, call.state) : ''}
+      ${call.state.ended ? '<p class="note">Call ended. The summary is in Owner chat.</p>' : ''}
+    </div>
+    ${call.state.ended ? '' : renderCallControls(call, language)}`;
 }
 
 function renderCallControls(call, language) {
@@ -550,19 +577,8 @@ function renderWhatsAppBill(bill, contact, state) {
   </article>`;
 }
 
-function renderCallEnd(call) {
-  const bill = billById(call.billId);
-  const record = bill.calls[call.callIndex];
-  return `<p class="note">Call ended.</p>
-    ${record ? renderSummary(bill, record, call.callIndex) : ''}
-    <div class="row">
-      <button type="button" data-action="tab" data-value="owner">Back to chat</button>
-      <button type="button" class="ghost" data-action="tab" data-value="bills">See bills</button>
-    </div>`;
-}
-
 function renderBills() {
-  return app.bills.length ? app.bills.map(renderBill).join('') : '<p class="empty">No bills yet.</p>';
+  return `<div class="list">${app.bills.length ? app.bills.map(renderBill).join('') : '<p class="empty">No bills yet.</p>'}</div>`;
 }
 
 function renderBill(bill) {
@@ -596,7 +612,7 @@ function renderCallRecord(bill, record, index) {
 
 // --- Events ---------------------------------------------------------------------------------------
 
-$screen.addEventListener('click', (event) => {
+$stage.addEventListener('click', (event) => {
   const el = event.target.closest('[data-action]');
   if (!el) return;
   const { action, value, bill, call, turn, scope } = el.dataset;
@@ -610,7 +626,6 @@ $screen.addEventListener('click', (event) => {
     'toggle-bill': () => update({ openBill: app.openBill === bill ? null : bill }),
     'play-from': () => playTurns(turnsFor(scope, bill, call), Number(turn)),
     'play-moment': () => playMoment(bill, Number(call)),
-    tab: () => update({ tab: value }),
   };
   handlers[action]?.();
 });
@@ -621,7 +636,7 @@ const dictation = { form: null, timer: null };
 const isDictated = (event) => DICTATED_INPUTS.has(event.inputType)
   || (event.inputType === 'insertText' && (event.data?.length ?? 0) > 1);
 
-$screen.addEventListener('input', (event) => {
+$stage.addEventListener('input', (event) => {
   const form = event.target.closest('form[data-form]');
   if (!form) return;
   clearTimeout(dictation.timer);
@@ -635,10 +650,10 @@ function sendDictation() {
     dictation.timer = setTimeout(sendDictation, DICTATION_SEND_MS);
     return;
   }
-  $screen.querySelector(`form[data-form="${dictation.form}"]`)?.requestSubmit();
+  document.querySelector(`form[data-form="${dictation.form}"]`)?.requestSubmit();
 }
 
-$screen.addEventListener('submit', (event) => {
+$stage.addEventListener('submit', (event) => {
   event.preventDefault();
   const form = event.target;
   const input = form.elements.text;
@@ -653,13 +668,13 @@ $screen.addEventListener('submit', (event) => {
 });
 
 // Hold to talk: pointer or keyboard (Space / Enter) on the owner's mic button.
-$screen.addEventListener('pointerdown', (event) => {
+$stage.addEventListener('pointerdown', (event) => {
   const el = event.target.closest('[data-hold]');
   if (!el) return;
   event.preventDefault();
   startListening(el.dataset.hold);
 });
-$screen.addEventListener('keydown', (event) => {
+$stage.addEventListener('keydown', (event) => {
   const el = event.target.closest?.('[data-hold]');
   if (el && (event.key === ' ' || event.key === 'Enter') && !event.repeat) {
     event.preventDefault();
