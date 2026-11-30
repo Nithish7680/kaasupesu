@@ -517,3 +517,38 @@ test('a date said with its year keeps the year, and a bill date after today is n
   assert.equal(findDate('November 30 2025', TODAY, 'future'), null);
   assert.equal(parseAmount('October 12 2026 bill 40000')?.value, 40000);
 });
+
+test('amounts are spoken the Indian way: crore, lakh and thousand, in the words each voice reads well', async () => {
+  const { speakAmounts } = await import('../src/lines.js');
+  // English: words, "rupees" after the amount
+  assert.equal(speakAmounts('The ₹40,000 bill', 'en'), 'The forty thousand rupees bill');
+  assert.equal(speakAmounts('The ₹2,50,000 bill', 'en'), 'The two lakh fifty thousand rupees bill');
+  assert.equal(speakAmounts('The ₹1,00,00,000 bill', 'en'), 'The one crore rupees bill');
+  assert.equal(speakAmounts('The ₹1,25,40,500 bill', 'en'), 'The one crore twenty-five lakh forty thousand five hundred rupees bill');
+  // Hindi: digits with Hindi units; the line already says रुपये
+  assert.equal(speakAmounts('का 2,50,000 रुपये का बिल', 'hi'), 'का 2 लाख 50 हज़ार रुपये का बिल');
+  assert.equal(speakAmounts('का 1,00,00,000 रुपये', 'hi'), 'का 1 करोड़ रुपये');
+  assert.equal(speakAmounts('का 40,500 रुपये', 'hi'), 'का 40 हज़ार 500 रुपये');
+  // Tamil: digits with Tamil units, joined as spoken (லட்சத்து, ஆயிரத்து), and ஒரு for a single crore or lakh
+  assert.equal(speakAmounts('Kovai Stores, 2,50,000 ரூபாய்', 'ta'), 'Kovai Stores, 2 லட்சத்து 50 ஆயிரம் ரூபாய்');
+  assert.equal(speakAmounts('1,00,00,000 ரூபாய்', 'ta'), 'ஒரு கோடி ரூபாய்');
+  assert.equal(speakAmounts('40,000 ரூபாய்', 'ta'), '40 ஆயிரம் ரூபாய்');
+  // Dates and phone digits are left alone
+  assert.equal(speakAmounts('9 8 4 4 0, 1 2 3 4 5, சரியா?', 'ta'), '9 8 4 4 0, 1 2 3 4 5, சரியா?');
+  assert.equal(speakAmounts('October 12 bill, 2026', 'en'), 'October 12 bill, 2026');
+});
+
+test('the screen keeps ₹2,50,000 while the voice hears lakh and thousand', async () => {
+  const { ownerLines, buyerLine } = await import('../src/lines.js');
+  const readBack = ownerLines.readBack({ business: 'Kovai Stores', amount: 250000, billDate: '2026-10-20', contactName: 'Priya', language: 'ta' });
+  assert.match(readBack.text, /₹2,50,000/);
+  assert.match(readBack.speak.text, /2 லட்சத்து 50 ஆயிரம் ரூபாய்/);
+  const vars = { callName: 'Ramesh ji', owner: 'Lakshmi Fabrics', city: 'Tiruppur', amount: '1,00,00,000', day: '18 November' };
+  const hindi = buyerLine('greeting', 'hi', vars);
+  assert.match(hindi.text, /1,00,00,000 रुपये/);
+  assert.match(hindi.speak.text, /1 करोड़ रुपये/);
+  assert.match(hindi.fallback, /one crore rupees bill/);
+  const english = buyerLine('greeting', 'en', vars);
+  assert.match(english.text, /₹1,00,00,000 bill/);
+  assert.match(english.speak.text, /The one crore rupees bill/);
+});

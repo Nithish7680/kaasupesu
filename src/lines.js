@@ -78,13 +78,65 @@ export function amountWords(amount) {
 }
 const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
+// --- Saying amounts aloud ---------------------------------------------------------------------------
+// The voice hears amounts the Indian way, in crore, lakh and thousand, while the screen keeps ₹2,50,000. ElevenLabs read
+// "2,50,000" as "two hundred fifty thousand" and garbled "1,00,00,000" in all three languages, and read these forms
+// right (each spoken, then transcribed back, 30 Nov). Hindi and Tamil keep the digits, which each voice reads in its
+// own language; English gets words, with "rupees" after the amount, as Indian English says it.
+
+const INDIAN_UNITS = [['crore', 10_000_000], ['lakh', 100_000], ['thousand', 1000]];
+const UNIT_WORDS = { // [the word at the end, the word when more follows]
+  en: { crore: ['crore', 'crore'], lakh: ['lakh', 'lakh'], thousand: ['thousand', 'thousand'] },
+  hi: { crore: ['करोड़', 'करोड़'], lakh: ['लाख', 'लाख'], thousand: ['हज़ार', 'हज़ार'] },
+  ta: { crore: ['கோடி', 'கோடி'], lakh: ['லட்சம்', 'லட்சத்து'], thousand: ['ஆயிரம்', 'ஆயிரத்து'] },
+};
+const RUPEE_WORDS = { en: 'rupees', hi: 'रुपये', ta: 'ரூபாய்' };
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+  'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+function englishNumber(n) {
+  if (n >= 1000) return String(n);
+  if (n >= 100) return `${ONES[Math.floor(n / 100)]} hundred${n % 100 ? ` ${englishNumber(n % 100)}` : ''}`;
+  if (n >= 20) return `${TENS[Math.floor(n / 10)]}${n % 10 ? `-${ONES[n % 10]}` : ''}`;
+  return ONES[n];
+}
+
+// 1,25,40,500 → [[1, 'crore'], [25, 'lakh'], [40, 'thousand'], [500, null]]
+function indianParts(amount) {
+  const { parts, rest } = INDIAN_UNITS.reduce((acc, [unit, size]) => {
+    const count = Math.floor(acc.rest / size);
+    return { parts: count ? [...acc.parts, [count, unit]] : acc.parts, rest: acc.rest - count * size };
+  }, { parts: [], rest: amount });
+  return rest ? [...parts, [rest, null]] : parts;
+}
+
+function sayAmount(amount, lang) {
+  const parts = indianParts(amount);
+  return parts.map(([count, unit], i) => {
+    if (!unit) return lang === 'en' ? englishNumber(count) : String(count);
+    const single = lang === 'ta' && count === 1 ? 'ஒரு' : String(count);
+    const number = lang === 'en' ? englishNumber(count) : single;
+    return `${number} ${UNIT_WORDS[lang][unit][i < parts.length - 1 ? 1 : 0]}`;
+  }).join(' ');
+}
+
+// An amount is the only number in a line written with commas (en-IN grouping); dates and phone digits have none.
+const WRITTEN_AMOUNT = /(₹?)(\d{1,3}(?:,\d{2})*,\d{3})/g;
+export function speakAmounts(text, lang) {
+  return text.replace(WRITTEN_AMOUNT, (_, sign, digits) => {
+    const spoken = sayAmount(Number(digits.replace(/,/g, '')), lang);
+    return sign ? `${spoken} ${RUPEE_WORDS[lang]}` : spoken;
+  });
+}
+
 // --- Lines to the owner (Tanglish on screen, Tamil script for a Tamil voice) -------------------------
 
 const LANGUAGE_NAMES = { hi: ['Hindi', 'ஹிந்தி'], ta: ['Tamil', 'தமிழ்'], en: ['English', 'இங்கிலீஷ்'] };
 const SAID = { he: ['sonnaru', 'சொன்னாரு'], she: ['sonnaanga', 'சொன்னாங்க'], they: ['sonnaanga', 'சொன்னாங்க'] };
 
 function ownerLine(key, text, tamil) {
-  return { key, text, gloss: null, speak: { lang: 'ta-IN', text: tamil }, fallback: text };
+  return { key, text, gloss: null, speak: { lang: 'ta-IN', text: speakAmounts(tamil, 'ta') }, fallback: speakAmounts(text, 'en') };
 }
 const spokenDigits = (groups) => groups.split(' ').map((group) => group.split('').join(' ')).join(', ');
 
@@ -242,5 +294,5 @@ export function buyerLine(key, language, vars) {
   const entry = BUYER[key];
   const gloss = entry.en(vars);
   const text = (entry[language] ?? entry.en)(vars);
-  return { key, text, gloss, speak: { lang: `${language}-IN`, text }, fallback: gloss };
+  return { key, text, gloss, speak: { lang: `${language}-IN`, text: speakAmounts(text, language) }, fallback: speakAmounts(gloss, 'en') };
 }

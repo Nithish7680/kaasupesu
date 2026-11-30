@@ -191,6 +191,13 @@ decisions and the verification log instead of copying them.
   marked as voice, a heard amount still gets the sound-alike question, and it is sent 0.8 s after it settles; typed
   text still waits for Enter. A judge who pastes a line counts as speaking it. How Flow itself inserts its text is
   untested until the owner tries it; if it doesn't send itself, Enter still sends it.
+- **Amounts are spoken the Indian way (30 Nov)**: the voice hears crore, lakh and thousand while the screen keeps
+  ₹2,50,000. Each form was spoken by ElevenLabs and transcribed back (by OpenAI: the ElevenLabs key has no
+  speech-to-text permission). "2,50,000" came back as "two hundred fifty thousand" in Hindi and garbled in Tamil,
+  "1,00,00,000" garbled in all three languages, and the English "₹40,000" as "the all forty thousand". English
+  gets words with "rupees" after ("two lakh fifty thousand rupees"), as Indian English says it and as ElevenLabs
+  advises (spell numbers out); Hindi and Tamil keep the digits with their own unit words (2 लाख 50 हज़ार,
+  2 லட்சத்து 50 ஆயிரம், ஒரு கோடி), which each voice reads in its own language. The browser voice gets the English form.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -285,6 +292,11 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, rupee pronunciation: two tests written first failed; after `speakAmounts`, `npm test` **79/79**; the
+  typed demo 10/10, the judge view 9/9, the dictation check 4/4. Live: the app's own new lines, spoken by ElevenLabs
+  and transcribed by OpenAI, come back as "இரு லட்சத்து ஐம்பதாயிரம் ரூபாய்", "one crore rupees", "एक करोड़ रुपये" and
+  "ஒரு கோடி ரூபாய்". (The Tamil call line's "18 November" came back as the 19th; not looked into.)
 
 - 2026-11-30, dictated text counts as heard: a new browser check (a one-shot insert, a real Cmd+V paste, and text
   typed key by key) fails 2 of 4 on `6359d44` and passes **4/4** after the change: the insert and the paste are
