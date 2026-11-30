@@ -23,6 +23,7 @@
     --sans: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
     --r: 8px;
+    color-scheme: light dark; /* scrollbars follow the theme */
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -37,7 +38,7 @@
   ::selection { background: var(--ink); color: var(--haldi); }
   button { font: inherit; color: inherit; }
 
-  .app { max-width: 1380px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: 20px 28px; display: grid;
+  .app { max-width: 1380px; margin: 0 auto; min-height: 100vh; min-height: var(--screen-h, 100dvh); padding: 20px 28px; display: grid;
     grid-template-columns: minmax(270px, 360px) auto; justify-content: center; align-items: center; gap: 44px; }
 
   /* The story column */
@@ -63,7 +64,7 @@
   .stage { display: grid; grid-template-columns: repeat(2, minmax(0, 380px)); justify-content: center; align-items: start; gap: 28px; }
   .phone { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .phone-label { margin: 0; font: 700 0.78rem var(--mono); color: var(--page-ink); text-align: center; letter-spacing: 0.02em; }
-  .device { position: relative; height: min(780px, calc(100dvh - 76px)); min-height: 540px; display: flex; flex-direction: column; background: var(--bg); border: 10px solid var(--bezel); border-radius: 44px; padding: 8px 14px 12px; overflow: hidden; box-shadow: 0 30px 60px -30px rgb(40 28 0 / 0.55), 0 0 0 1px rgb(0 0 0 / 0.08); }
+  .device { position: relative; height: min(780px, calc(var(--screen-h, 100dvh) - 76px)); min-height: 540px; display: flex; flex-direction: column; background: var(--bg); border: 10px solid var(--bezel); border-radius: 44px; padding: 8px 14px 12px; overflow: hidden; box-shadow: 0 30px 60px -30px rgb(40 28 0 / 0.55), 0 0 0 1px rgb(0 0 0 / 0.08); }
   .device::before { content: ""; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 84px; height: 22px; border-radius: 12px; background: var(--bezel); z-index: 2; }
   .statusbar { display: flex; justify-content: space-between; align-items: center; height: 26px; padding: 0 8px; font: 600 0.74rem var(--mono); color: var(--ink); flex: none; }
   .appbar { margin: 4px -14px 0; padding: 10px 14px; background: var(--bar); color: var(--on-bar); display: flex; align-items: center; gap: 10px; flex: none; }

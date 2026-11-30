@@ -217,7 +217,9 @@ decisions and the verification log instead of copying them.
   WhatsApp bill, the summary). The phones look like phones: a status bar, an app bar on the owner's, a lock screen
   with the time until KaasuPesu rings, then a caller screen, and the bill shaped like a WhatsApp message. Type is
   Bricolage Grotesque, self-hosted (SIL OFL, licence beside it in `public/fonts/`), served by `server.js` and by
-  `vercel.json`, so no font comes from another site.
+  `vercel.json`, so no font comes from another site. The wide layout fits itself to the window, as browser zoom
+  would: it is laid out for about 1300 by 990 px and scales down on a smaller screen (75% on the owner's 1322 by 746
+  window, the zoom the owner chose by hand), never below 65% and never above 100%; narrow windows stack instead.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -312,6 +314,11 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, fit to the window: at 1322x746, 1280x720, 1440x900, 1512x982 and 1920x1080 the page fits with no
+  scrolling (zoom 0.75, 0.73, 0.91, 0.99, 1); at 390 px the phones stack at full size. A window-sized screenshot at
+  1322x746 viewed. `npm test` **81/81**; the typed demo **10/10** at 1322 px and at 375 px; the judge view **9/9**;
+  the dictation check **5/5**.
 
 - 2026-11-30, the turmeric poster: `npm test` **81/81**; the typed demo **10/10** at 375 px and at 1280 px; the judge
   view **9/9**; the dictation check **5/5**. The font file was checked to be WOFF2 before it went in. Screenshots

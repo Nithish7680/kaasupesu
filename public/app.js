@@ -728,6 +728,23 @@ $sound.addEventListener('click', () => {
   update({ sound: !app.sound });
 });
 
+// Fit the wide layout to the window, as browser zoom would: it is laid out for a window of about 1300 by 990 px,
+// and a laptop screen is smaller, so it scales down (to 75% on a 1322 by 746 window). Narrow windows stack the
+// phones instead and keep full size. --screen-h is the window height in zoomed pixels, for the phones' height.
+const LAYOUT_SIZE = { width: 1300, height: 990 };
+const WIDE_FROM = 1181; // the width at which the story sits beside the phones (index.html's media query)
+const SMALLEST_FIT = 0.65;
+
+function fitToWindow() {
+  const wide = window.innerWidth >= WIDE_FROM;
+  const scale = Math.min(window.innerHeight / LAYOUT_SIZE.height, window.innerWidth / LAYOUT_SIZE.width, 1);
+  const fit = wide ? Math.max(SMALLEST_FIT, scale) : 1;
+  document.documentElement.style.zoom = String(fit);
+  document.documentElement.style.setProperty('--screen-h', `${window.innerHeight / fit}px`);
+}
+window.addEventListener('resize', fitToWindow);
+fitToWindow();
+
 async function init() {
   try {
     const response = await fetch('/api/config');
