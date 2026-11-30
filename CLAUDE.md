@@ -34,7 +34,7 @@ try in a browser in under two minutes, with no keys. `npm start` (Node 22) works
 | 6 | With keys set: `npm run smoke` passes (GPT reads the scripted note and labels a promise in Roman and Devanagari Hindi, ElevenLabs speaks Hindi and Tamil, Wispr transcribes the spoken note); then real Tanglish and Hinglish speech is transcribed (Wispr) and read and labelled (GPT) | `npm run smoke`, then manual. **Not verified yet**: all but Wispr pass (28 Nov) |
 | 7 | A recording through the mic reaches `/api/stt` as 16 kHz mono PCM16 WAV, with the speaker's languages (`owner`, or the call language) and the question just asked | headless browser with a fake mic, see Verification log |
 | 8 | On a fresh clone with no `.env`, `docker compose up` serves the Owner chat at http://localhost:8787, and the page also loads when opened by IP | fresh clone, then `docker compose up`; see Verification log. Verified on a fresh clone from GitHub (28 Nov) |
-| 9 | `.env.example` and the README list every environment variable the app reads, with placeholder values | compare with `grep -rho "process.env.[A-Z_]*" server.js scripts` |
+| 9 | `.env.example` and the README list every environment variable the app reads, with placeholder values | compare with `grep -rho "process.env.[A-Z_]*" server.js api scripts` |
 
 ## Plan to submission (due Mon 30 Nov, 11:59 pm)
 
@@ -95,8 +95,11 @@ any file or in the history; there are 2,752 lines of code, and every commit is f
    owner's request; the owner will import the GitHub repo into their own Vercel account, and `vercel.json` makes that
    work with no settings and no keys; put its link in the README and the form). It goes in the form, so it must be ready before
    Submit; leaving it out never counts against us. Route: the app's static files on Vercel, the form's own
-   example host: without keys the app needs no server, and HTTPS lets judges use the microphone. Check: it opens
-   in a private window, the typed and the spoken demo both work, and it stays up until 2 Dec.
+   example host, where HTTPS lets judges use the microphone; plus one function, `api/ai.js`, so the owner's keys in
+   the Vercel project's Environment Variables turn on the ElevenLabs voice and GPT reading there (30 Nov, the
+   owner's call: the live prototype should show the AI). Without the keys the link is the keyless demo. Check: it
+   opens in a private window, the typed and the spoken demo both work, `/api/config` says `tts` and `llm` are on
+   once the keys are set, and it stays up until 2 Dec.
 10. ⬜ **Submit the form** (owner, by the evening of 29 Nov, so a failed check can be fixed before the deadline).
     Check: no email saying the submission went back to draft. Then tag the submitted commit `round2-submitted`,
     and push nothing that could break `docker compose up` before the results on 2 Dec: the judges test later,
@@ -126,6 +129,7 @@ Round 3 ends if shortlisted).
 | 16 kHz WAV for Wispr | `src/audio.js` | Pure encoder; the browser resamples its recording and this writes the file. |
 | Live check of the keyed path | `scripts/smoke.js` | `npm run smoke`; needs the keys in `.env`. |
 | Local server | `server.js` | Node built-ins only. Listens on `HOST` (127.0.0.1 by default). Keys never reach the browser. |
+| Live link's AI routes | `api/ai.js`, `vercel.json`, `.vercelignore` | One Vercel Function (Web `fetch` signature) for config, voice and reading, with keys from the Vercel project's Environment Variables. Repeats `server.js`'s HTTP glue on purpose, so `server.js` and the Docker image stay unchanged; both share `src/ai.js`. |
 | Container | `Dockerfile`, `docker-compose.yml`, `.dockerignore` | Node 22 and the app's files, no install step. Listens on 0.0.0.0 and never gets keys. |
 | Pitch deck (local only) | `deck/` (ignored by git): `deck.html`, `render.mjs`, `textcheck.py` | HTML printed to PDF by headless Chromium in IBM Plex Sans. `render.mjs` checks the ASD-STE100 rules; `textcheck.py` reads the PDF as pypdf does. |
 | Screen | `public/index.html`, `public/app.js`, `public/fonts/` | Vanilla JS; imports the same `src/` modules the tests use. One self-hosted font (OFL). |
@@ -311,6 +315,16 @@ decisions and the verification log instead of copying them.
   reverse. The browser must run JavaScript and shares the tested `src/` modules with Node; Python would split the
   logic across two languages. Before the deadline neither earns a point, and each puts the working demo at risk.
 
+- **The live link may carry the owner's keys (30 Nov)**, reversing "no keys on Vercel": the owner wants the live
+  prototype to show the ElevenLabs voice and GPT reading. The keys go only in the Vercel project's Environment
+  Variables, read by one function, `api/ai.js`; the browser never sees them, and `server.js`, `.env` and the Docker
+  image are unchanged (Docker still never gets keys). A public link spends the keys for anyone who opens it, so the
+  keys should carry a spend limit (an OpenAI project budget, an ElevenLabs key credit limit); the function also
+  caps every input as the server does and allows 300 AI calls an hour per visitor address in each instance, enough
+  for several full demos, since the page asks for every line's voice at once. Wispr is not offered there. The HTTP
+  glue repeats `server.js`'s rather than moving it into a shared module, so nothing on the judges' Docker path
+  changed the day of the deadline; `test/vercel.test.js` pins the function's checks.
+
 ## Out of scope for the prototype
 
 Real phone calls and WhatsApp sends, the interest calculation, the ODR complaint, saving data (a reload resets
@@ -359,6 +373,16 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, the live link's AI function (`api/ai.js`): `test/vercel.test.js`, written first, failed (no module);
+  after the function, `vercel.json` and `.vercelignore`, `npm test` **92/92** (config off without keys and on with
+  them, never Wispr; 503 without a key; 404 for unknown routes, Wispr and wrong methods; bad input refused before
+  any provider call; the ElevenLabs and OpenAI requests carry their keys; an answer that fails the checks is a 502;
+  a provider error never echoes the key; the 301st AI call from one address in an hour is a 429; the Vercel config
+  routes `/api/:route` to the function and keeps `server.js` and `.env` off). With the owner's real keys, the
+  function called directly: config `tts` and `llm` on; a Tamil line came back as a 58 KB MP3 in 2.5 s; "30 tareekh
+  tak kar denge" came back as promised, "30th". `server.js`, the Dockerfile and `docker-compose.yml` unchanged.
+  Not checked yet: the function on Vercel itself (it needs a push and the owner's keys in Vercel).
 
 - 2026-11-30, the Theme menu at the bottom left: a new browser check, written first, failed 8 of 14 (the switch was
   beside Sound and had no menu); after the change **14/14** at 1328x741, 1920x1080, 1000x800 and 375x812: not in the

@@ -131,6 +131,11 @@ and today is pinned to 20 November 2026.
   `lang` against an allowlist with `Object.hasOwn`, and the context question cut to 300 characters.
 - Responses carry a Content-Security-Policy, `nosniff`, `no-referrer` and `no-store`. Provider calls time out
   after 20 seconds.
+- The live link on Vercel gets only `public/`, `src/`, `api/`, `package.json` and `vercel.json` (`.vercelignore`);
+  `server.js` and `.env` never go there. Its one function, `api/ai.js`, reads `OPENAI_API_KEY` and
+  `ELEVENLABS_API_KEY` from the Vercel project's Environment Variables, applies the same input checks as the
+  server, offers no Wispr route, and allows 300 AI calls an hour per visitor address in each instance. A public
+  link spends its keys for anyone who opens it, so they should carry a spend limit.
 
 ## When things fail
 

@@ -77,7 +77,12 @@ in Tamil or a buyer who isn't the right person.
 To turn on the keyed path, copy `.env.example` to `.env` and add `OPENAI_API_KEY` and `ELEVENLABS_API_KEY` (and
 `WISPR_API_KEY`, once Wispr has approved your access), then run `npm start`, and `npm run smoke` to check the keys. `docker compose up` never
 uses keys. Wispr is used only when the OpenAI key is set too. The line at the top of the app shows which path is
-on, and ends "OpenAI key not set" without one. Keys stay on the local server and never reach the browser.
+on, and ends "OpenAI key not set" without one. Keys stay on the server and never reach the browser.
+
+The live link on Vercel runs the same voice and reading through one Vercel Function, [api/ai.js](api/ai.js), when
+`OPENAI_API_KEY` and `ELEVENLABS_API_KEY` are set in the Vercel project's Settings → Environment Variables (then
+redeploy). Anyone with the link spends those keys, so use keys with a spend limit. Without them the link is the
+keyless demo.
 
 ### Environment variables
 

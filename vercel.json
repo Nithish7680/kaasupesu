@@ -3,6 +3,11 @@
   "installCommand": "echo no install step",
   "buildCommand": "echo no build step",
   "outputDirectory": ".",
+  "functions": {
+    "api/ai.js": {
+      "maxDuration": 30
+    }
+  },
   "rewrites": [
     {
       "source": "/",
@@ -13,8 +18,8 @@
       "destination": "/public/app.js"
     },
     {
-      "source": "/api/config",
-      "destination": "/public/no-keys-config.json"
+      "source": "/api/:route",
+      "destination": "/api/ai?route=:route"
     },
     {
       "source": "/fonts/:file",
