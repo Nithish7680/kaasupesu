@@ -29,6 +29,7 @@ const STATIC = new Map([
   ['/src/parse.js', ['src/parse.js', JS]],
   ['/src/flows.js', ['src/flows.js', JS]],
   ['/src/audio.js', ['src/audio.js', JS]],
+  ['/fonts/bricolage-grotesque.woff2', ['public/fonts/bricolage-grotesque.woff2', 'font/woff2']],
 ]);
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',

@@ -128,7 +128,7 @@ Round 3 ends if shortlisted).
 | Local server | `server.js` | Node built-ins only. Listens on `HOST` (127.0.0.1 by default). Keys never reach the browser. |
 | Container | `Dockerfile`, `docker-compose.yml`, `.dockerignore` | Node 22 and the app's files, no install step. Listens on 0.0.0.0 and never gets keys. |
 | Pitch deck (local only) | `deck/` (ignored by git): `deck.html`, `render.mjs`, `textcheck.py` | HTML printed to PDF by headless Chromium in IBM Plex Sans. `render.mjs` checks the ASD-STE100 rules; `textcheck.py` reads the PDF as pypdf does. |
-| Screen | `public/index.html`, `public/app.js` | Vanilla JS; imports the same `src/` modules the tests use. |
+| Screen | `public/index.html`, `public/app.js`, `public/fonts/` | Vanilla JS; imports the same `src/` modules the tests use. One self-hosted font (OFL). |
 
 Two paths:
 
@@ -211,6 +211,13 @@ decisions and the verification log instead of copying them.
   The Call tab is gone, and a call no longer switches screens: the cursor moves to the buyer's box, and on a narrow
   screen the phones stack and the buyer's scrolls into view. Plain JavaScript, not React (the owner's first
   thought): the free Vercel tier serves a static app with no build step, and the rules above say no framework.
+- **A turmeric poster, with the story beside the phones (30 Nov)**: the owner found the two-phone page plain. The
+  page is haldi yellow ("kaasu" is an old gold coin) with black phones; a column on the left says what KaasuPesu
+  does and lights up the five steps of the demo as the app reaches them (the note, the read-back, the call, the
+  WhatsApp bill, the summary). The phones look like phones: a status bar, an app bar on the owner's, a lock screen
+  with the time until KaasuPesu rings, then a caller screen, and the bill shaped like a WhatsApp message. Type is
+  Bricolage Grotesque, self-hosted (SIL OFL, licence beside it in `public/fonts/`), served by `server.js` and by
+  `vercel.json`, so no font comes from another site.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -305,6 +312,10 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, the turmeric poster: `npm test` **81/81**; the typed demo **10/10** at 375 px and at 1280 px; the judge
+  view **9/9**; the dictation check **5/5**. The font file was checked to be WOFF2 before it went in. Screenshots
+  viewed at 1350x760 (the start and the ended call, light; a call in progress, dark) and at 390 px (the start).
 
 - 2026-11-30, pushed and live: before the push, no key value from `.env` and no key-shaped string in any tracked
   file or new commit; GitHub = local `f0c5334`. The judges' test on a fresh clone from GitHub: no `.env`, `npm test`

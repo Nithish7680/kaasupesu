@@ -30,6 +30,11 @@ const $buyer = document.getElementById('buyer-screen');
 const $buyerPhone = document.getElementById('buyer-phone');
 const $ownerLabel = document.getElementById('owner-label');
 const $buyerLabel = document.getElementById('buyer-label');
+const $ownerSub = document.getElementById('owner-sub');
+const $steps = document.getElementById('steps');
+// The five steps of the story, beside the phones, so a viewer always knows where the demo is.
+const STORY = ['The owner speaks a note', 'KaasuPesu reads it back', 'KaasuPesu calls the buyer', 'The bill goes on WhatsApp', 'The owner gets the summary'];
+const LOCK_DATE = new Date(`${TODAY}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 const STACKED = window.matchMedia('(max-width: 819px)'); // the two phones stack on a narrow screen
 const $mode = document.getElementById('mode');
 const $sound = document.getElementById('sound');
@@ -450,6 +455,9 @@ function render() {
   $sound.textContent = app.sound ? 'Sound on' : 'Sound off';
   $sound.setAttribute('aria-pressed', String(app.sound));
   $ownerLabel.textContent = `Owner · ${OWNER.business}, ${OWNER.city}`;
+  $ownerSub.textContent = `${OWNER.business} · owner`;
+  document.querySelectorAll('[data-clock]').forEach((clock) => { clock.textContent = clockNow(); });
+  $steps.innerHTML = renderSteps(storyStep());
   $buyerLabel.textContent = buyerLabel();
   $owner.innerHTML = app.tab === 'bills' ? renderBills() : renderOwner();
   $buyer.innerHTML = renderBuyer();
@@ -470,7 +478,7 @@ function renderOwner() {
     ${required ? '<p class="hint">Couldn\'t hear you twice. Type below.</p>' : ''}
     <form class="composer" data-form="owner">
       ${flowHint()}
-      <input name="text" autocomplete="off" aria-label="Type a message" placeholder="Speak with Wispr Flow, or type"${required ? ' class="attention"' : ''}>
+      <input name="text" autocomplete="off" aria-label="Type a message" placeholder="Speak or type here"${required ? ' class="attention"' : ''}>
       <button type="submit"${app.busy ? ' disabled' : ''}>Send</button>
       <button type="button" class="mic${listening ? ' live' : ''}" data-hold="owner">${listening ? 'Listening…' : 'No Wispr Flow? Hold to talk'}</button>
     </form>`;
@@ -523,6 +531,26 @@ function renderTurn(turn, index, scope, billId = '', callIndex = '') {
   </li>`;
 }
 
+const clockNow = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?[ap]m$/i, '');
+const initials = (name) => name.split(/\s+/).map((word) => word[0]).join('').slice(0, 2).toUpperCase();
+
+// 1 the owner's note, 2 the read-back, 3 the call, 4 the WhatsApp bill, 5 the summary. A new note starts again at 1.
+function storyStep() {
+  const { call, owner } = app;
+  if (!['idle', 'ready'].includes(owner.step)) return owner.step === 'confirming' ? 2 : 1;
+  if (!call) return 1;
+  if (call.summary) return 5;
+  return call.state.billSent ? 4 : 3;
+}
+
+function renderSteps(step) {
+  return STORY.map((label, i) => {
+    const n = i + 1;
+    if (n === step) return `<li class="now" aria-current="step">${label}</li>`;
+    return `<li${n < step ? ' class="done"' : ''}>${label}</li>`;
+  }).join('');
+}
+
 function buyerLabel() {
   const contact = app.call ? contactById(app.call.contactId) : null;
   return contact ? `Buyer · ${contact.name}, ${contact.business}` : 'Buyer\'s phone';
@@ -532,19 +560,23 @@ function buyerLabel() {
 function renderBuyer() {
   const { call } = app;
   if (!call) {
-    return '<div class="idle"><p><strong>No call yet.</strong></p><p class="muted small">When the owner confirms a bill in Owner chat, '
-      + 'or presses Call on Bills, KaasuPesu calls the buyer on this phone.</p></div>';
+    return `<div class="lock">
+      <p class="lock-time">${esc(clockNow())}</p>
+      <p class="lock-date">${esc(LOCK_DATE)}</p>
+      <p class="lock-note"><strong>No call yet.</strong> KaasuPesu rings this phone when the owner confirms a bill in Owner chat, or presses Call on Bills.</p>
+    </div>`;
   }
   const contact = contactById(call.contactId);
   const bill = billById(call.billId);
   const { language } = call.state;
   return `
-    <header class="callhead">
-      <div><strong>${esc(contact.name)}</strong> · ${esc(contact.business)}</div>
-      <span class="muted small">${call.state.ended ? 'Call ended' : 'KaasuPesu calling'} · ${esc(LANGUAGE_LABEL[language])} · ${esc(call.callTime)}</span>
+    <header class="caller">
+      <span class="avatar" aria-hidden="true">${esc(initials(OWNER.business))}</span>
+      <strong>${esc(OWNER.business)}</strong>
+      <span class="small">${call.state.ended ? 'Call ended' : '<span class="live-dot"></span>On call'} · KaasuPesu assistant · ${esc(LANGUAGE_LABEL[language])}</span>
     </header>
     <div class="call-scroll">
-      <p class="muted small">Simulated call. You are ${esc(contact.name)}: reply by voice or type.</p>
+      <p class="muted small">Simulated call to ${esc(contact.name)}, ${esc(contact.business)}, at ${esc(call.callTime)}. You are ${esc(contact.name)}: reply by voice or type.</p>
       <ol class="turns">${call.turns.map((turn, i) => renderTurn(turn, i, 'live')).join('')}</ol>
       ${call.state.billSent ? renderWhatsAppBill(bill, contact, call.state) : ''}
       ${call.state.ended ? '<p class="note">Call ended. The summary is in Owner chat.</p>' : ''}
@@ -562,7 +594,7 @@ function renderCallControls(call, language) {
     </div>
     <form class="composer" data-form="buyer">
       ${flowHint()}
-      <input name="text" autocomplete="off" aria-label="Type the buyer's reply" placeholder="Reply as the buyer with Wispr Flow, or type">
+      <input name="text" autocomplete="off" aria-label="Type the buyer's reply" placeholder="Reply as the buyer">
       <button type="submit"${app.busy ? ' disabled' : ''}>Send</button>
       <button type="button" class="mic${listening ? ' live' : ''}" data-action="buyer-mic">${listening ? 'Stop' : 'No Wispr Flow? Tap to talk'}</button>
     </form>`;

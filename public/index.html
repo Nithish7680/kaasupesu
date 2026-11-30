@@ -6,56 +6,91 @@
 <title>KaasuPesu prototype</title>
 <link rel="icon" href="data:,">
 <style>
-  /* Two phones side by side, so a viewer sees both ends of the chase at once: the owner's (chat and bills) and the
-     buyer's (KaasuPesu's call and the WhatsApp bill). Inside each, a bill book, not a dashboard: ruled rows on one
-     paper colour, ink for text and actions, and haldi (turmeric) only for the box Wispr Flow speaks into and the
-     words the owner and the buyer said. Mono for money, dates and times. Corners: --r on controls, 14px on chat
-     bubbles (4px at the speaker's corner), the phone's own radius on the frame. Motion only for feedback. */
+  /* A turmeric poster: the story on the left (what KaasuPesu does and which of its five steps the demo is on), and two
+     phones on the right, so a viewer sees both ends of the chase at once. Haldi yellow is the brand ("kaasu" is an old
+     gold coin); ink is the action colour. Inside each phone, a bill book: ruled rows on paper, mono for money, dates
+     and times. Bricolage Grotesque (SIL OFL, self-hosted) for type; the system mono for figures. Corners: --r on
+     controls, 14px on chat bubbles (4px at the speaker's corner), the phone's own radius on the frame. */
+  @font-face {
+    font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque.woff2") format("woff2");
+    font-weight: 200 800; font-display: swap;
+  }
   :root {
-    --page: #e9e8e3; --bg: #f7f7f4; --field: #ffffff; --ink: #161616; --muted: #5d5d58; --line: #dddcd6; --soft: #ecebe6;
+    --page: #f2b200; --page-glow: #ffd54d; --page-ink: #161616; --page-muted: #4a3a00;
+    --bg: #f7f7f4; --field: #ffffff; --ink: #161616; --muted: #5d5d58; --line: #dddcd6; --soft: #ecebe6;
     --haldi: #f2b200; --on-haldi: #161616; --mine: #fbeec4; --ok: #1d6a3b; --warn: #b3261e; --live: #b42318;
-    --bezel: #1b1b1a;
-    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bar: #161616; --on-bar: #f7f7f4; --wa: #d9fdd3; --bezel: #161616;
+    --sans: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
     --r: 8px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --page: #0b0b0a; --bg: #131312; --field: #1b1b1a; --ink: #ecebe6; --muted: #a3a29c; --line: #2f2e2b; --soft: #222220;
-      --mine: #3a2f10; --ok: #7fd19b; --warn: #ff8f85; --bezel: #000000;
+      --page: #11100e; --page-glow: #2a2207; --page-ink: #f2b200; --page-muted: #b9a96f;
+      --bg: #131312; --field: #1b1b1a; --ink: #ecebe6; --muted: #a3a29c; --line: #2f2e2b; --soft: #222220;
+      --mine: #3a2f10; --ok: #7fd19b; --warn: #ff8f85; --bar: #050505; --wa: #134d37; --bezel: #000000;
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
-  ::selection { background: var(--haldi); color: var(--on-haldi); }
+  body { margin: 0; color: var(--ink); font: 16px/1.45 var(--sans); -webkit-font-smoothing: antialiased;
+    background: radial-gradient(1100px 640px at 72% 8%, var(--page-glow) 0%, transparent 70%), var(--page); background-attachment: fixed; }
+  ::selection { background: var(--ink); color: var(--haldi); }
   button { font: inherit; color: inherit; }
-  .app { max-width: 1040px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 0 16px 16px; }
 
-  .top { display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 4px 14px; padding: 12px 0 10px; }
-  .brand { font-weight: 750; font-size: 1.2rem; letter-spacing: -0.02em; }
-  .brand-ta { font-size: 0.95rem; color: var(--muted); margin-left: 2px; white-space: nowrap; }
-  .proto { font: 0.72rem var(--mono); color: var(--muted); margin-left: 4px; }
-  .meta { display: contents; }
-  .meta > span { font: 0.75rem var(--mono); color: var(--muted); white-space: nowrap; }
-  #mode { grid-row: 2; grid-column: 1 / -1; white-space: normal; }
-  #sound { border: 0; background: none; padding: 0; font: 0.75rem var(--mono); color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .app { max-width: 1380px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: 20px 28px; display: grid;
+    grid-template-columns: minmax(270px, 360px) auto; justify-content: center; align-items: center; gap: 44px; }
 
-  .stage { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); justify-content: center; align-items: start; gap: 32px; }
+  /* The story column */
+  .story { display: flex; flex-direction: column; gap: 18px; color: var(--page-ink); }
+  .brandrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mark { width: 42px; height: 42px; border-radius: 50%; background: var(--page-ink); color: var(--page); display: grid; place-items: center; font-weight: 800; font-size: 1.3rem; }
+  .brand { font-weight: 800; font-size: 1.45rem; letter-spacing: -0.03em; }
+  .brand-ta { font-size: 1.05rem; color: var(--page-muted); white-space: nowrap; }
+  .headline { margin: 0; font-size: clamp(2.1rem, 3.6vw, 3.2rem); line-height: 0.98; letter-spacing: -0.04em; font-weight: 800; }
+  .lede { margin: 0; color: var(--page-muted); font-size: 1rem; line-height: 1.45; max-width: 34ch; }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; counter-reset: step; }
+  .steps li { counter-increment: step; display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 8px; border-radius: 999px; color: var(--page-muted); font-weight: 560; }
+  .steps li::before { content: counter(step); flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; font: 700 0.78rem var(--mono); }
+  .steps li.done { color: var(--page-ink); }
+  .steps li.done::before { content: "✓"; background: var(--page-ink); border-color: var(--page-ink); color: var(--page); }
+  .steps li.now { background: var(--page-ink); color: var(--page); }
+  .steps li.now::before { border-color: var(--page); }
+  .meta { display: flex; flex-direction: column; gap: 3px; font: 0.74rem var(--mono); color: var(--page-muted); }
+  .meta-row { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+  #sound { border: 0; background: none; padding: 0; font: inherit; color: var(--page-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* The two phones */
+  .stage { display: grid; grid-template-columns: repeat(2, minmax(0, 380px)); justify-content: center; align-items: start; gap: 28px; }
   .phone { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .phone-label { margin: 0; font: 600 0.8rem var(--mono); color: var(--muted); text-align: center; }
-  .device { position: relative; height: min(780px, calc(100dvh - 128px)); min-height: 540px; display: flex; flex-direction: column; background: var(--bg); border: 10px solid var(--bezel); border-radius: 40px; padding: 22px 14px 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 24px 48px -28px rgb(22 22 22 / 0.55); }
-  .device::before { content: ""; position: absolute; top: 7px; left: 50%; transform: translateX(-50%); width: 64px; height: 6px; border-radius: 6px; background: var(--bezel); }
-  .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+  .phone-label { margin: 0; font: 700 0.78rem var(--mono); color: var(--page-ink); text-align: center; letter-spacing: 0.02em; }
+  .device { position: relative; height: min(780px, calc(100dvh - 76px)); min-height: 540px; display: flex; flex-direction: column; background: var(--bg); border: 10px solid var(--bezel); border-radius: 44px; padding: 8px 14px 12px; overflow: hidden; box-shadow: 0 30px 60px -30px rgb(40 28 0 / 0.55), 0 0 0 1px rgb(0 0 0 / 0.08); }
+  .device::before { content: ""; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 84px; height: 22px; border-radius: 12px; background: var(--bezel); z-index: 2; }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; height: 26px; padding: 0 8px; font: 600 0.74rem var(--mono); color: var(--ink); flex: none; }
+  .appbar { margin: 4px -14px 0; padding: 10px 14px; background: var(--bar); color: var(--on-bar); display: flex; align-items: center; gap: 10px; flex: none; }
+  .appbar strong { display: block; font-weight: 700; line-height: 1.1; }
+  .appbar small { color: color-mix(in srgb, var(--on-bar) 70%, transparent); font-size: 0.78rem; }
+  .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--haldi); color: var(--on-haldi); display: grid; place-items: center; font-weight: 800; }
+  .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
   .chat, .call-scroll, .list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
   .chat { gap: 8px; padding: 2px 0; }
   .call-scroll { gap: 8px; }
   .list { gap: 12px; }
-  .idle { margin: auto 0; text-align: center; padding: 0 12px; }
-  .idle p { margin: 0 0 6px; }
 
-  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); }
-  .tabs button { border: 0; background: none; color: var(--muted); padding: 6px 0 7px; cursor: pointer; font-weight: 500; box-shadow: inset 0 -2px 0 transparent; }
-  .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 650; box-shadow: inset 0 -2px 0 var(--ink); }
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); flex: none; }
+  .tabs button { border: 0; background: none; color: var(--muted); padding: 8px 0 7px; cursor: pointer; font-weight: 500; box-shadow: inset 0 -2px 0 transparent; }
+  .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px 0 var(--haldi); }
+
+  /* The buyer's phone: a lock screen until KaasuPesu rings, then the call */
+  .lock { margin: auto 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 10px; }
+  .lock-time { margin: 0; font-size: 4.4rem; font-weight: 250; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .lock-date { margin: 0 0 26px; color: var(--muted); font-weight: 500; }
+  .lock-note { margin: 0; background: var(--field); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 0.86rem; color: var(--muted); text-align: left; }
+  .lock-note strong { color: var(--ink); }
+  .caller { margin: 4px -14px 0; padding: 14px 14px 12px; background: var(--bar); color: var(--on-bar); display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; flex: none; }
+  .caller .avatar { width: 52px; height: 52px; font-size: 1.15rem; margin-bottom: 4px; }
+  .caller strong { font-size: 1.1rem; font-weight: 700; }
+  .caller .small { font-family: var(--mono); color: color-mix(in srgb, var(--on-bar) 72%, transparent); }
+  .caller .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; margin-right: 6px; vertical-align: 1px; }
 
   .bubble { max-width: 85%; padding: 8px 12px; border-radius: 14px; overflow-wrap: anywhere; }
   .bubble.bot { align-self: flex-start; background: var(--soft); border-bottom-left-radius: 4px; }
@@ -65,50 +100,51 @@
   .note { align-self: center; font: 0.75rem var(--mono); color: var(--muted); margin: 2px 0; text-align: center; }
 
   /* The quick inputs stand in for speech in a demo: small buttons after a "demo" label. */
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; flex: none; }
   .chips::before { content: "demo"; font: 0.72rem var(--mono); color: var(--muted); margin-right: 2px; }
-  .chip { border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 6px; padding: 4px 9px; font-size: 0.82rem; cursor: pointer; max-width: 100%; text-align: left; }
-  .chip:hover { border-color: var(--muted); }
+  .chip { border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 999px; padding: 4px 11px; font-size: 0.82rem; cursor: pointer; max-width: 100%; text-align: left; }
+  .chip:hover { border-color: var(--ink); }
   .hint { margin: 0; color: var(--warn); font-size: 0.85rem; }
 
-  .composer { display: flex; gap: 8px; flex-wrap: wrap; }
+  .composer { display: flex; gap: 8px; flex-wrap: wrap; flex: none; }
   .composer .flow { flex: 1 0 100%; margin: 0; font-size: 0.8rem; color: var(--muted); }
-  .composer .flow strong { color: var(--ink); font-weight: 650; }
-  .composer input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 12px; border: 2px solid var(--haldi); border-radius: var(--r); background: var(--field); color: var(--ink); font: inherit; }
+  .composer .flow strong { color: var(--ink); font-weight: 700; }
+  .composer input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 14px; border: 2px solid var(--haldi); border-radius: 999px; background: var(--field); color: var(--ink); font: inherit; }
   .composer input::placeholder { color: var(--muted); opacity: 1; }
   .composer input.attention { border-color: var(--warn); box-shadow: 0 0 0 2px var(--warn); }
-  .composer button, .row button, .card button { border: 0; border-radius: var(--r); padding: 10px 14px; background: var(--ink); color: var(--bg); cursor: pointer; font-weight: 600; }
+  .composer button, .row button, .card button { border: 0; border-radius: var(--r); padding: 10px 14px; background: var(--ink); color: var(--bg); cursor: pointer; font-weight: 650; }
+  .composer button[type="submit"] { border-radius: 999px; background: var(--ink); color: var(--bg); padding: 10px 18px; }
   .mic { white-space: nowrap; touch-action: none; user-select: none; -webkit-user-select: none; }
-  .composer .mic { flex: 1 0 100%; min-height: 40px; background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .composer .mic { flex: 1 0 100%; min-height: 40px; border-radius: 999px; background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
   .composer .mic.live { background: var(--live); color: #fff; border-color: var(--live); }
-  .composer button[type="submit"] { background: transparent; color: var(--ink); border: 1px solid var(--line); }
   .composer button:disabled, .card button:disabled { background: var(--soft); color: var(--muted); border: 1px solid var(--line); cursor: not-allowed; }
-  .wa button:disabled { background: var(--ink); color: var(--bg); border: 0; cursor: default; }
   .row { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; }
   .row .ghost { background: none; color: var(--ink); padding: 10px 2px; text-decoration: underline; text-underline-offset: 3px; }
 
   .card { display: flex; flex-direction: column; gap: 8px; }
   .card header { display: flex; justify-content: space-between; gap: 4px 8px; align-items: baseline; flex-wrap: wrap; }
-  .card header strong, .callhead strong { font-weight: 650; }
-  .card header .small, .callhead .small { font: 0.75rem var(--mono); }
+  .card header strong { font-weight: 700; }
+  .card header .small { font: 0.75rem var(--mono); }
   .card p { margin: 0; }
-  .summary { border-top: 2px solid var(--ink); padding: 10px 0 4px; margin: 6px 0; }
+  .summary { border-top: 3px solid var(--haldi); background: var(--field); border-radius: 0 0 12px 12px; padding: 10px 12px 12px; margin: 6px 0; }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; align-items: baseline; margin: 0; font-size: 0.92rem; }
   dt { font: 0.72rem var(--mono); color: var(--muted); }
   dd { margin: 0; }
-  .card .link { background: none; color: var(--ink); padding: 0; border-radius: 0; text-decoration: underline; text-decoration-color: var(--haldi); text-decoration-thickness: 3px; text-underline-offset: 4px; align-self: flex-start; }
+  .card .link { background: none; color: var(--ink); padding: 0; border-radius: 0; font-weight: 700; text-decoration: underline; text-decoration-color: var(--haldi); text-decoration-thickness: 3px; text-underline-offset: 4px; align-self: flex-start; }
   .amt { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; }
   .bill { border-bottom: 1px solid var(--line); padding: 2px 0 14px; gap: 6px; }
-  .bill .amt { display: block; font-size: 1.4rem; letter-spacing: -0.03em; line-height: 1.25; }
-  .bill .meta { display: block; font-size: 0.85rem; color: var(--muted); }
-  .bill .row button { padding: 7px 14px; font-size: 0.9rem; }
-  .status { font: 600 0.7rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
+  .bill header strong { font-weight: 700; }
+  .bill .amt { display: block; font-size: 1.45rem; letter-spacing: -0.03em; line-height: 1.25; }
+  .bill .meta { display: block; font: 0.85rem var(--sans); color: var(--muted); }
+  .bill .row button { padding: 7px 16px; font-size: 0.9rem; border-radius: 999px; }
+  .status { font: 700 0.7rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
   .s-promised, .s-paid { color: var(--ok); }
   .s-missed, .s-past-45-days, .s-disputed { color: var(--warn); }
-  .wa { border: 1px dashed var(--muted); border-radius: var(--r); padding: 12px; background: var(--field); }
+  /* The bill the buyer receives, shaped like a WhatsApp message */
+  .wa { align-self: flex-start; max-width: 92%; background: var(--wa); border-radius: 12px 12px 12px 4px; padding: 10px 12px; box-shadow: 0 1px 1px rgb(0 0 0 / 0.08); }
+  .wa .muted { color: color-mix(in srgb, var(--ink) 62%, transparent); }
+  .wa button:disabled { background: var(--ink); color: var(--bg); border: 0; border-radius: 999px; cursor: default; }
 
-  .callhead { display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-  .callhead strong { font-size: 1.1rem; }
   .turns { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .turn { display: grid; grid-template-columns: 3rem 1fr; gap: 6px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
   .turn:first-child { border-top: 0; }
@@ -121,42 +157,54 @@
   .muted { color: var(--muted); }
   .small { font-size: 0.8rem; }
   .empty { color: var(--muted); }
-  .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); margin: 0; background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: var(--r); font-size: 0.85rem; max-width: calc(100% - 32px); z-index: 1; }
+  .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); margin: 0; background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: var(--r); font-size: 0.85rem; max-width: calc(100% - 32px); z-index: 3; }
   button:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-  /* On a narrow screen the phones stack, owner first; a call scrolls the buyer's phone into view. */
+  /* Narrower windows: the story goes on top with the steps in a row; on a phone the two phones stack too. */
+  @media (max-width: 1180px) {
+    .app { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 16px; align-items: start; }
+    .story { gap: 12px; }
+    .headline { font-size: clamp(1.8rem, 5vw, 2.4rem); }
+    .lede { max-width: 60ch; }
+    .steps { flex-direction: row; flex-wrap: wrap; gap: 4px 6px; }
+    .steps li { padding: 4px 10px 4px 5px; font-size: 0.85rem; }
+    .steps li::before { width: 22px; height: 22px; }
+    .device { height: min(760px, 86dvh); }
+  }
   @media (max-width: 819px) {
     .stage { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .device { height: 86dvh; min-height: 520px; border-width: 6px; border-radius: 28px; padding: 18px 10px 10px; }
-    .device::before { top: 5px; width: 48px; height: 4px; }
-  }
-  @media (max-width: 520px) {
-    .top { grid-template-columns: 1fr auto; }
-    .meta > span:not(#mode) { grid-row: 2; grid-column: 1 / -1; }
-    #mode { grid-row: 3; }
+    .device { height: 86dvh; min-height: 520px; border-width: 6px; border-radius: 30px; padding: 6px 10px 10px; }
+    .device::before { top: 6px; width: 64px; height: 16px; }
+    .appbar, .caller { margin-left: -10px; margin-right: -10px; }
   }
   @keyframes live-ring { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--live) 25%, transparent); } }
   @media (prefers-reduced-motion: no-preference) {
     button { transition: transform 80ms ease-out, background-color 120ms ease-out, color 120ms ease-out; }
     button:active:not(:disabled) { transform: scale(0.97); }
     .composer .mic.live { animation: live-ring 1.2s ease-in-out infinite; }
+    .steps li { transition: background-color 200ms ease-out, color 200ms ease-out; }
   }
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="top">
-    <div><span class="brand">KaasuPesu</span> <span class="brand-ta" lang="ta">காசு பேசு</span> <span class="proto">prototype</span></div>
+  <aside class="story" aria-label="About KaasuPesu">
+    <div class="brandrow"><span class="mark" aria-hidden="true">₹</span><span class="brand">KaasuPesu</span><span class="brand-ta" lang="ta">காசு பேசு</span></div>
+    <h1 class="headline">Talk money. In the buyer's language.</h1>
+    <p class="lede">The owner speaks one Tanglish note. KaasuPesu calls the buyer in Hindi, Tamil or English, gets a date, sends the bill on WhatsApp and reports back.</p>
+    <ol class="steps" id="steps" aria-label="Where the demo is"></ol>
     <div class="meta">
       <span id="mode"></span>
-      <span>Today: 20 Nov 2026</span>
-      <button type="button" id="sound" class="chip" aria-pressed="true">Sound on</button>
+      <div class="meta-row"><span>Today: 20 Nov 2026</span><button type="button" id="sound" aria-pressed="true">Sound on</button></div>
+      <span>prototype · calls and WhatsApp are simulated</span>
     </div>
-  </header>
+  </aside>
   <main class="stage" id="stage">
     <section class="phone" aria-labelledby="owner-label">
       <p class="phone-label" id="owner-label">Owner</p>
       <div class="device">
+        <div class="statusbar" aria-hidden="true"><span data-clock></span><span>5G ▮▮▮</span></div>
+        <div class="appbar"><span class="avatar" aria-hidden="true">₹</span><div><strong>KaasuPesu</strong><small id="owner-sub"></small></div></div>
         <nav class="tabs" role="tablist" aria-label="Owner's screens">
           <button type="button" role="tab" data-tab="owner" aria-selected="true">Owner chat</button>
           <button type="button" role="tab" data-tab="bills" aria-selected="false">Bills</button>
@@ -167,6 +215,7 @@
     <section class="phone" id="buyer-phone" aria-labelledby="buyer-label">
       <p class="phone-label" id="buyer-label">Buyer's phone</p>
       <div class="device">
+        <div class="statusbar" aria-hidden="true"><span data-clock></span><span>4G ▮▮▯</span></div>
         <div class="screen" id="buyer-screen"></div>
       </div>
     </section>

@@ -15,6 +15,10 @@
     {
       "source": "/api/config",
       "destination": "/public/no-keys-config.json"
+    },
+    {
+      "source": "/fonts/:file",
+      "destination": "/public/fonts/:file"
     }
   ],
   "headers": [
