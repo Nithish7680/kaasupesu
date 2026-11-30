@@ -84,6 +84,8 @@
   .brand-ta { font-size: 1.05rem; color: var(--page-muted); white-space: nowrap; }
   .headline { margin: 0; font-size: clamp(2.1rem, 3.6vw, 3.2rem); line-height: 0.98; letter-spacing: -0.04em; font-weight: 800; }
   .lede { margin: 0; color: var(--page-muted); font-size: 1rem; line-height: 1.45; max-width: 34ch; }
+  .lede.law { font-size: 0.92rem; padding-left: 12px; border-left: 3px solid var(--page-ink); }
+  .lede.law strong { color: var(--page-ink); }
   .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; counter-reset: step; }
   .steps li { counter-increment: step; display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 8px; border-radius: 999px; color: var(--page-muted); font-weight: 560; }
   .steps li::before { content: counter(step); flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; font: 700 0.78rem var(--mono); }
@@ -245,6 +247,7 @@
     <div class="brandrow"><svg class="mark" aria-hidden="true" focusable="false"><use href="#kp-mark"/></svg><span class="brand">Kaasu<span class="pesu">Pesu</span></span><span class="brand-ta" lang="ta">காசு பேசு</span></div>
     <h1 class="headline">Talk money. In the buyer's language.</h1>
     <p class="lede">The owner speaks one Tanglish note. KaasuPesu calls the buyer in Hindi, Tamil or English, gets a date, sends the bill on WhatsApp and reports back.</p>
+    <p class="lede law"><strong>Past 45 days,</strong> it tells the buyer, politely, what the MSME law says: interest at three times the RBI bank rate.</p>
     <ol class="steps" id="steps" aria-label="Where the demo is"></ol>
     <div class="meta">
       <span id="mode"></span>

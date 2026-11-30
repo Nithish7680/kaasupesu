@@ -242,7 +242,9 @@ decisions and the verification log instead of copying them.
   and bottom. It is an homage, not a copy: no portrait, no national emblem, no bank wording and no "500", because
   reproducing Indian banknotes is restricted and the emblem's use is protected by law. A Theme switch beside Sound
   brings back the turmeric poster (the choice is kept in the browser when storage allows). The accent variable is
-  `--accent` now, not `--haldi`, since it is teal in one theme and turmeric in the other.
+  `--accent` now, not `--haldi`, since it is teal in one theme and turmeric in the other. The story column also
+  says the MSME rule in one line ("Past 45 days, it tells the buyer, politely, what the MSME law says"), so a
+  viewer knows it before John's call plays it.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
