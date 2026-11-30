@@ -186,6 +186,11 @@ decisions and the verification log instead of copying them.
   "No Wispr Flow? Hold to talk", for judges without Flow and because the README and the deck name Chrome's
   recognition. Without an OpenAI key the hint names no languages: the rules read English letters (a note in Tamil
   script whose names, amount and date are in English letters still reads; whole Tamil-script words do not).
+- **Text that lands in the box all at once counts as heard and sends itself (30 Nov)**: Wispr Flow puts its
+  transcript in the box in one go (a paste), while typing adds one character at a time. So a one-shot insert is
+  marked as voice, a heard amount still gets the sound-alike question, and it is sent 0.8 s after it settles; typed
+  text still waits for Enter. A judge who pastes a line counts as speaking it. How Flow itself inserts its text is
+  untested until the owner tries it; if it doesn't send itself, Enter still sends it.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -280,6 +285,11 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, dictated text counts as heard: a new browser check (a one-shot insert, a real Cmd+V paste, and text
+  typed key by key) fails 2 of 4 on `6359d44` and passes **4/4** after the change: the insert and the paste are
+  sent with no Enter, tagged voice, and get "Forty thousand-aa, fourteen thousand-aa?"; typed text waits for Enter
+  and has no tag. `npm test` **77/77**; the typed demo **10/10**; the judge view **9/9**.
 
 - 2026-11-30, Wispr Flow as the main way to speak: the three browser checks were rebuilt (the scratchpad was
   cleared) and passed on `6bedd31` first: `npm test` 77/77, the typed demo 9/9, the judge view 9/9. With no keys, a

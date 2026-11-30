@@ -1,6 +1,7 @@
 // The KaasuPesu screen: owner chat, call simulator and bills. Vanilla JS over the same pure modules the tests
 // drive (src/flows.js). App data is never mutated: update() swaps in a new object and re-renders.
-// Device handles (microphone, recorder) and the speech queue are the only mutable pieces, by necessity.
+// Device handles (microphone, recorder), the dictation timer and the speech queue are the only mutable pieces, by
+// necessity.
 import {
   TODAY, OWNER, CONTACTS, BILLS, OWNER_SCRIPT, SAMPLE_REPLIES, SAMPLE_YES_NO, INTENT_LABELS,
   ownerLines, rupees, dayMonth, shortDate,
@@ -15,6 +16,9 @@ const MIN_RECORDING_MS = 1000; // a recording under one second counts as a faile
 const SILENCE_SECONDS = 8; // what the "stay silent" button stands for
 const SPEECH_TIMEOUT_MS = 20000;
 const TOAST_MS = 4000;
+const DICTATION_SEND_MS = 800; // Wispr Flow puts its transcript in the box in one go; send it once it has settled
+// Typing adds one character per input event; a dictation app such as Wispr Flow inserts the whole transcript at once.
+const DICTATED_INPUTS = new Set(['insertFromPaste', 'insertFromDrop', 'insertReplacementText']);
 const ASKED_MAX_CHARS = 300; // the server's limit for the question sent to Wispr as context
 const FREE_TEXT_STEPS = new Set(['idle', 'collecting', 'correcting', 'ready']);
 const SAMPLES_BY_PHASE = { awaitDate: SAMPLE_REPLIES, awaitBillOffer: SAMPLE_YES_NO };
@@ -611,15 +615,41 @@ $screen.addEventListener('click', (event) => {
   handlers[action]?.();
 });
 
+// Text a dictation app put in the box counts as heard, so a heard amount still gets the sound-alike question, and it
+// is sent once it has settled, as a recording is. Typed text still waits for Enter.
+const dictation = { form: null, timer: null };
+const isDictated = (event) => DICTATED_INPUTS.has(event.inputType)
+  || (event.inputType === 'insertText' && (event.data?.length ?? 0) > 1);
+
+$screen.addEventListener('input', (event) => {
+  const form = event.target.closest('form[data-form]');
+  if (!form) return;
+  clearTimeout(dictation.timer);
+  if (!isDictated(event)) return; // typing after dictation keeps it marked as heard; Enter sends it
+  dictation.form = form.dataset.form;
+  dictation.timer = setTimeout(sendDictation, DICTATION_SEND_MS);
+});
+
+function sendDictation() {
+  if (app.busy) {
+    dictation.timer = setTimeout(sendDictation, DICTATION_SEND_MS);
+    return;
+  }
+  $screen.querySelector(`form[data-form="${dictation.form}"]`)?.requestSubmit();
+}
+
 $screen.addEventListener('submit', (event) => {
   event.preventDefault();
   const form = event.target;
   const input = form.elements.text;
   const text = input.value.trim();
+  const source = dictation.form === form.dataset.form ? 'speech' : 'text';
+  clearTimeout(dictation.timer);
+  dictation.form = null;
   if (!text) return; // an empty typed message is not a failed recording
   input.value = '';
-  if (form.dataset.form === 'owner') ownerSays(text, 'text');
-  else buyerSays(text, 'text');
+  if (form.dataset.form === 'owner') ownerSays(text, source);
+  else buyerSays(text, source);
 });
 
 // Hold to talk: pointer or keyboard (Space / Enter) on the owner's mic button.
