@@ -1,0 +1,5 @@
+# The live link serves only the screen and the modules it imports; everything else stays on GitHub.
+/*
+!/public
+!/src
+!/vercel.json
