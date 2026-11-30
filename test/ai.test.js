@@ -79,7 +79,7 @@ test('an extraction is cleaned before the code uses it', () => {
 
 test('the ElevenLabs request speaks each line with the voice for its language, as MP3, in the tone the line asks for', () => {
   const hindi = buildTtsRequest('नमस्ते', 'hi-IN', { tone: 'warmly' });
-  assert.equal(TTS_MODEL, 'eleven_v3'); // the model that takes audio tags
+  assert.equal(TTS_MODEL, 'eleven_v4'); // ElevenLabs' most emotive model; it takes audio tags, at v3's price
   // The tone goes in as an audio tag; "Natural" stability keeps the voice expressive without drifting.
   assert.deepEqual(hindi.body, { text: '[warmly] नमस्ते', model_id: TTS_MODEL, voice_settings: { stability: 0.5 } });
   assert.equal(hindi.url, `https://api.elevenlabs.io/v1/text-to-speech/${TTS_VOICES['hi-IN']}?output_format=mp3_44100_128`);

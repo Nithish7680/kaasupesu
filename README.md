@@ -72,7 +72,7 @@ in Tamil or a buyer who isn't the right person.
 |---|---|---|
 | Hearing speech | Wispr Flow (the app) types into the box; or the mic button, with Chrome's speech recognition (en-IN) | The same; with `WISPR_API_KEY` too, the mic button records for the Wispr Flow API, told which languages to expect and the names to listen for |
 | Reading the note and the replies | Built-in rules (`src/parse.js`) | OpenAI `gpt-6-luna` with strict JSON output, re-checked by the same rules |
-| KaasuPesu's voice | The browser's voices | ElevenLabs Eleven v3 (`eleven_v3`), a voice made for calls in each language (Tarini for Hindi, Yazhini for Tamil, Harini for English), and a tone on each line: warm, gentle about a missed promise, calm for the MSME law, cheerful when the buyer commits |
+| KaasuPesu's voice | The browser's voices | ElevenLabs Eleven v4 (`eleven_v4`), a voice made for calls in each language (Tarini for Hindi, Yazhini for Tamil, Harini for English), and a tone on each line: warm, gentle about a missed promise, calm for the MSME law, cheerful when the buyer commits |
 
 To turn on the keyed path, copy `.env.example` to `.env` and add `OPENAI_API_KEY` and `ELEVENLABS_API_KEY` (and
 `WISPR_API_KEY`, once Wispr has approved your access), then run `npm start`, and `npm run smoke` to check the keys. `docker compose up` never

@@ -111,7 +111,7 @@ async function tryPost(url, body) {
 let speechQueue = Promise.resolve();
 const ttsCache = new Map();
 
-// Eleven v3 takes a second or two a line, so every line's audio is asked for at once and played in turn: the next
+// Eleven v4 takes one to five seconds a line, so every line's audio is asked for at once and played in turn: the next
 // line is ready while this one plays.
 function speakAll(lines) {
   if (app.sound && app.config.tts) {
@@ -788,7 +788,7 @@ async function init() {
   try {
     const response = await fetch('/api/config');
     if (response.ok) app = { ...app, config: await response.json() };
-    // The first Eleven v3 request of a session is slow; asking for the greeting now warms the voice up before the demo.
+    // The first ElevenLabs request of a session is slow; asking for the greeting now warms the voice up before the demo.
     if (app.config.tts) ttsUrl(app.chat[0].line.speak).catch((err) => console.warn('Voice warm-up failed:', err.message));
   } catch (err) {
     console.warn('Config unavailable; running the demo path.', err.message);

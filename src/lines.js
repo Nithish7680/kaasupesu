@@ -137,7 +137,7 @@ export function speakAmounts(text, lang) {
 // gets an ordinal ("30th November"), which it reads as "thirtieth".
 
 const TAMIL_MONTHS = ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
-// Tamil days as ordinal words: Eleven v3 misread digits in "12-ஆம் தேதி" in some takes (the 15th as the 11th).
+// Tamil days as ordinal words: ElevenLabs v3 misread digits in "12-ஆம் தேதி" in some takes (the 15th as the 11th).
 const TAMIL_DAYS = ['', 'ஒன்றாம்', 'இரண்டாம்', 'மூன்றாம்', 'நான்காம்', 'ஐந்தாம்', 'ஆறாம்', 'ஏழாம்', 'எட்டாம்', 'ஒன்பதாம்', 'பத்தாம்',
   'பதினொன்றாம்', 'பன்னிரண்டாம்', 'பதின்மூன்றாம்', 'பதினான்காம்', 'பதினைந்தாம்', 'பதினாறாம்', 'பதினேழாம்', 'பதினெட்டாம்',
   'பத்தொன்பதாம்', 'இருபதாம்', 'இருபத்தொன்றாம்', 'இருபத்திரண்டாம்', 'இருபத்துமூன்றாம்', 'இருபத்துநான்காம்', 'இருபத்தைந்தாம்',
@@ -168,7 +168,7 @@ export function speakDates(text, lang) {
 // What a voice is given: the line with its amounts and dates written the way that voice reads them right.
 const forVoice = (text, lang) => speakDates(speakAmounts(text, lang), lang);
 
-// How each line should sound. The server turns the tone into an Eleven v3 audio tag ("[warmly] ..."), so it never
+// How each line should sound. The server turns the tone into an ElevenLabs audio tag ("[warmly] ..."), so it never
 // reaches the screen or the browser's voice. Warm by default: a polite reminder to a customer the owner wants to
 // keep; gentle about a missed promise, calm for the law, cheerful when the buyer commits.
 export const VOICE_TONES = Object.freeze(['warmly', 'gently', 'calmly', 'cheerfully']);

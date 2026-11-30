@@ -5,8 +5,8 @@ import { INTENTS } from './parse.js';
 import { VOICE_TONES } from './lines.js';
 
 export const MODEL = 'gpt-6-luna'; // OpenAI's most efficient current model; this is labelling, not reasoning
-export const TTS_MODEL = 'eleven_v3'; // ElevenLabs' expressive model: it takes audio tags such as [warmly]
-export const TTS_STABILITY = 0.5; // Eleven v3's "Natural" setting: expressive, without drifting from the voice
+export const TTS_MODEL = 'eleven_v4'; // ElevenLabs' most emotive model: it takes audio tags such as [warmly]
+export const TTS_STABILITY = 0.5; // the "Natural" setting: expressive, without drifting from the voice
 export { VOICE_TONES };
 export const OPENAI_CHAT_URL = 'https://api.openai.com/v1/chat/completions';
 export const ELEVENLABS_TTS_URL = 'https://api.elevenlabs.io/v1/text-to-speech';

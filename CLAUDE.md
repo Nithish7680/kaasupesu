@@ -139,7 +139,7 @@ Two paths:
   and close variants, not free speech.
 - **AI, keys in `.env`.** Wispr Flow's REST API transcribes (16 kHz WAV; it listens for Tamil and English from
   the owner, or the buyer's language and English, with the contact names and the last question as context).
-  ElevenLabs Eleven v3 (`eleven_v3`) speaks, with a voice made for calls in each language and a tone tag on each line. OpenAI `gpt-6-luna` (Chat Completions, reasoning effort `none`, strict JSON
+  ElevenLabs Eleven v4 (`eleven_v4`) speaks, with a voice made for calls in each language and a tone tag on each line. OpenAI `gpt-6-luna` (Chat Completions, reasoning effort `none`, strict JSON
   schema) reads the owner's note and labels the buyer's reply. Each key turns on its own part. Code re-checks every
   label against the seven intents and re-resolves every date; any error, refusal or unreadable answer falls back
   to the rules, and a failed voice falls back to the browser's.
@@ -275,6 +275,8 @@ decisions and the verification log instead of copying them.
   session), so the app asks for every line's audio at once and warms the voice up with the greeting on load. In
   some takes v3 misread Tamil day digits ("15-ஆம்" as the 11th), so Tamil days are now ordinal words
   ("பதினைந்தாம் தேதி"). Most of ElevenLabs' pricing pages list v3 at the same price per character as Multilingual v2.
+  The same day the owner moved it to **Eleven v4** (`eleven_v4`), ElevenLabs' most emotive model, at the same API
+  price as v3 ($0.08 per 1,000 characters; v4 Turbo is $0.04): it passed the same checks, warm or cold.
 - **Wispr may write Tamil in Tamil script and Hindi in Devanagari** (Wispr says Hindi plus English does not give
   Roman Hindi). The model is asked for names and dates in English letters, because the rules re-read them, and
   yes/no also matches Tamil-script and Devanagari words, with the same negations as the Roman list (later, wait,
@@ -349,6 +351,11 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, Eleven v4: the model test changed first and failed; then `npm test` **82/82**. Live, six of the app's
+  lines in two rounds (the MSME line and the promise in Hindi, the opening, a missed promise and the read-back in
+  Tamil, the English opening): no tag read aloud, amounts and dates right on OpenAI's two transcription models,
+  1.1 to 5.6 s a line in both rounds.
 
 - 2026-11-30, the voice on Eleven v3 with tones: three tests written first failed (the model, the tone guard, the
   tone on every line), then two more for Tamil day words; `npm test` **82/82**. Live, with the owner's key: a tag is
