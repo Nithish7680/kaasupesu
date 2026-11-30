@@ -130,7 +130,8 @@ Round 3 ends if shortlisted).
 
 Two paths:
 
-- **Demo, no keys.** Typed text always works; the mic uses the browser's speech recognition (en-IN) and the
+- **Demo, no keys.** Typed text always works, and so does Wispr Flow, the dictation app, which types into the
+  box; the mic button uses the browser's speech recognition (en-IN) and the
   browser's voices where it has them. The rules in `parse.js` read the text. They understand the scripted lines
   and close variants, not free speech.
 - **AI, keys in `.env`.** Wispr Flow's REST API transcribes (16 kHz WAV; it listens for Tamil and English from
@@ -174,10 +175,17 @@ decisions and the verification log instead of copying them.
 - **A bill-book look, not a template (29 Nov)**: the owner said the first refresh still looked AI-generated, so the
   same-everywhere rounded boxes went. Bills are ruled rows with the amount in monospace, not cards; a status is
   coloured text, not a pill; the tabs are underlined; the quick inputs are quiet "demo" links; times, dates and the
-  status line are monospace. Ink is the action colour, and haldi (turmeric) yellow marks only the mic and what the
-  owner and the buyer said. System fonts only, so no font file reaches the server or the image. The mic stays the
-  main action, a press and the live mic move (not under reduced motion), and an empty summary value reads "None".
+  status line are monospace. Ink is the action colour, and haldi (turmeric) yellow marks only the voice box and what
+  the owner and the buyer said. System fonts only, so no font file reaches the server or the image. A press and the live mic
+  move (not under reduced motion), and an empty summary value reads "None".
   The header adds the Tamil name, காசு பேசு, and a bill's amount is its own span; IDs and checked text are unchanged.
+- **Wispr Flow, the app, is the main way to speak (30 Nov)**: the owner pointed out that judges may already have
+  Wispr Flow installed. Flow types into whichever box has the cursor, in the languages it hears, so the text box is
+  the voice box: "Talk with Wispr Flow: click the box, hold your Flow shortcut and speak, then press Enter." The
+  cursor follows the conversation from the owner's box to the buyer's when a call opens. The browser mic stays, as
+  "No Wispr Flow? Hold to talk", for judges without Flow and because the README and the deck name Chrome's
+  recognition. Without an OpenAI key the hint names no languages: the rules read English letters (a note in Tamil
+  script whose names, amount and date are in English letters still reads; whole Tamil-script words do not).
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -272,6 +280,14 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, Wispr Flow as the main way to speak: the three browser checks were rebuilt (the scratchpad was
+  cleared) and passed on `6bedd31` first: `npm test` 77/77, the typed demo 9/9, the judge view 9/9. With no keys, a
+  Tamil-script note with its names and amount in English letters reaches the amount choice through `ownerStep`.
+  After the change: `npm test` **77/77**; the typed demo, now typed key by key, **10/10**, with a new check that the
+  cursor is in the buyer's box when the call opens; the judge view **9/9**; screenshots viewed at 390 px (the
+  read-back, light) and 540 px (a call in progress, dark). Not checked: what Wispr Flow itself does in the box (it
+  can't be driven from a headless browser).
 
 - 2026-11-29, the bill-book look: screenshots viewed at 390 px (the read-back, Bills light and dark, the summary,
   the ended call light and dark, a bill with its calls open), at 500 px (the read-back), at 540 px (a call in

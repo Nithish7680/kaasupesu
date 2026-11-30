@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <style>
   /* A bill book, not a dashboard: ruled rows on one paper colour, ink for text and actions, and haldi (turmeric) only
-     for the mic and the words the owner and the buyer said. Mono for money, dates and times. Corners: --r on
+     for the box Wispr Flow speaks into and the words the owner and the buyer said. Mono for money, dates and times. Corners: --r on
      controls, 14px on chat bubbles (4px at the speaker's corner), none anywhere else. Motion only for feedback. */
   :root {
     --bg: #f7f7f4; --field: #ffffff; --ink: #161616; --muted: #5d5d58; --line: #dddcd6; --soft: #ecebe6;
@@ -62,13 +62,15 @@
   .hint { margin: 0; color: var(--warn); font-size: 0.85rem; }
 
   .composer { display: flex; gap: 8px; flex-wrap: wrap; }
-  .composer input { flex: 1; min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--field); color: var(--ink); font: inherit; }
+  .composer .flow { flex: 1 0 100%; margin: 0; font-size: 0.85rem; color: var(--muted); }
+  .composer .flow strong { color: var(--ink); font-weight: 650; }
+  .composer input { flex: 1; min-width: 0; min-height: 52px; padding: 11px 12px; border: 2px solid var(--haldi); border-radius: var(--r); background: var(--field); color: var(--ink); font: inherit; }
   .composer input::placeholder { color: var(--muted); opacity: 1; }
   .composer input.attention { border-color: var(--warn); box-shadow: 0 0 0 2px var(--warn); }
   .composer button, .row button, .card button { border: 0; border-radius: var(--r); padding: 10px 14px; background: var(--ink); color: var(--bg); cursor: pointer; font-weight: 600; }
   .mic { white-space: nowrap; touch-action: none; user-select: none; -webkit-user-select: none; }
-  .composer .mic { flex: 1 0 100%; min-height: 56px; font-size: 1.05rem; background: var(--haldi); color: var(--on-haldi); }
-  .composer .mic.live { background: var(--live); color: #fff; }
+  .composer .mic { flex: 1 0 100%; min-height: 44px; background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .composer .mic.live { background: var(--live); color: #fff; border-color: var(--live); }
   .composer button[type="submit"] { background: transparent; color: var(--ink); border: 1px solid var(--line); }
   .composer button:disabled, .card button:disabled { background: var(--soft); color: var(--muted); border: 1px solid var(--line); cursor: not-allowed; }
   .wa button:disabled { background: var(--ink); color: var(--bg); border: 0; cursor: default; }

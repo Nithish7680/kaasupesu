@@ -434,7 +434,8 @@ function render() {
   $screen.innerHTML = views[app.tab]();
   const chat = $screen.querySelector('.chat');
   if (chat) chat.scrollTop = chat.scrollHeight;
-  if (focusedForm) $screen.querySelector(`form[data-form="${focusedForm}"] input`)?.focus();
+  // Wispr Flow types where the cursor is, so the cursor follows the conversation from the owner's box to the buyer's.
+  if (focusedForm) ($screen.querySelector(`form[data-form="${focusedForm}"] input`) ?? $screen.querySelector('form[data-form] input'))?.focus();
 }
 
 function renderOwner() {
@@ -449,10 +450,18 @@ function renderOwner() {
     </div>
     ${required ? '<p class="hint">Couldn\'t hear you twice. Type below.</p>' : ''}
     <form class="composer" data-form="owner">
-      <button type="button" class="mic${listening ? ' live' : ''}" data-hold="owner">${listening ? 'Listening…' : 'Hold to talk'}</button>
-      <input name="text" autocomplete="off" aria-label="Type a message" placeholder="Type in Tanglish, Tamil or English"${required ? ' class="attention"' : ''}>
+      ${flowHint()}
+      <input name="text" autocomplete="off" aria-label="Type a message" placeholder="Speak with Wispr Flow, or type"${required ? ' class="attention"' : ''}>
       <button type="submit"${app.busy ? ' disabled' : ''}>Send</button>
+      <button type="button" class="mic${listening ? ' live' : ''}" data-hold="owner">${listening ? 'Listening…' : 'No Wispr Flow? Hold to talk'}</button>
     </form>`;
+}
+
+// Wispr Flow, the dictation app, types into whichever box has the cursor. Without GPT reading, the rules read only
+// English letters, so the hint promises languages only when GPT is on.
+function flowHint() {
+  const languages = app.config.llm ? ' in Tamil, Hindi, English or a mix' : '';
+  return `<p class="flow"><strong>Talk with Wispr Flow:</strong> click the box, hold your Flow shortcut and speak${languages}, then press Enter.</p>`;
 }
 
 function renderChatItem(item) {
@@ -521,9 +530,10 @@ function renderCallControls(call, language) {
       ${chip('buyer-silence', '', `Stay silent (${SILENCE_SECONDS} s)`)}
     </div>
     <form class="composer" data-form="buyer">
-      <button type="button" class="mic${listening ? ' live' : ''}" data-action="buyer-mic">${listening ? 'Stop' : 'Tap to talk'}</button>
-      <input name="text" autocomplete="off" aria-label="Type the buyer's reply" placeholder="Reply as the buyer">
+      ${flowHint()}
+      <input name="text" autocomplete="off" aria-label="Type the buyer's reply" placeholder="Reply as the buyer with Wispr Flow, or type">
       <button type="submit"${app.busy ? ' disabled' : ''}>Send</button>
+      <button type="button" class="mic${listening ? ' live' : ''}" data-action="buyer-mic">${listening ? 'Stop' : 'No Wispr Flow? Tap to talk'}</button>
     </form>`;
 }
 

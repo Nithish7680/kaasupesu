@@ -19,11 +19,14 @@ Or, with Node 22 or later and no install step: `npm start`.
 Open **http://localhost:8787** in desktop Chrome and allow the microphone. Chrome allows the microphone only on
 `localhost` or HTTPS, so use that address rather than the machine's IP.
 
-1. **Owner chat.** Hold the **Hold to talk** button and say: *"Delhi-la Sharma Garments kitta forty thousand
-   baakki irukku. October 12 bill. Avanga accountant Ramesh-ku call pannu."* (or tap **Say the script**).
+1. **Owner chat.** Say: *"Delhi-la Sharma Garments kitta forty thousand baakki irukku. October 12 bill. Avanga
+   accountant Ramesh-ku call pannu."* With [Wispr Flow](https://wisprflow.ai), click the text box, hold your Flow
+   shortcut, speak, then press Enter. Without it, hold **No Wispr Flow? Hold to talk** and speak to Chrome. (Or
+   tap **Say the script**.)
    Because forty thousand and fourteen thousand sound alike, KaasuPesu asks which one you said, then reads the
    bill back. Say **"Aamaa"** to confirm.
-2. **Call.** KaasuPesu phones Ramesh in Hindi. You play Ramesh: tap the mic and say *"30 tareekh tak kar denge"*
+2. **Call.** KaasuPesu phones Ramesh in Hindi, and the cursor moves to the buyer's box. You play Ramesh: speak
+   with Wispr Flow, or tap the mic, and say *"30 tareekh tak kar denge"*
    (or tap the sample reply). It repeats the date and offers the bill; say *"haan, bhej do"* and the simulated
    WhatsApp bill with a UPI button appears.
 3. **Summary.** Back in Owner chat there is a Tanglish voice note and a summary card; "Promise at 0:xx" replays
@@ -66,7 +69,7 @@ in Tamil or a buyer who isn't the right person.
 
 | | Without keys (default) | With keys in `.env` |
 |---|---|---|
-| Hearing speech | Chrome's speech recognition (en-IN) | Wispr Flow API, told which languages to expect and the names to listen for |
+| Hearing speech | Wispr Flow (the app) types into the box; or the mic button, with Chrome's speech recognition (en-IN) | The same; with `WISPR_API_KEY` too, the mic button records for the Wispr Flow API, told which languages to expect and the names to listen for |
 | Reading the note and the replies | Built-in rules (`src/parse.js`) | OpenAI `gpt-6-luna` with strict JSON output, re-checked by the same rules |
 | KaasuPesu's voice | The browser's voices | ElevenLabs text-to-speech (`eleven_multilingual_v2`), an Indian voice for each language |
 
