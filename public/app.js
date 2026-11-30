@@ -111,7 +111,14 @@ async function tryPost(url, body) {
 let speechQueue = Promise.resolve();
 const ttsCache = new Map();
 
+// Eleven v3 takes a second or two a line, so every line's audio is asked for at once and played in turn: the next
+// line is ready while this one plays.
 function speakAll(lines) {
+  if (app.sound && app.config.tts) {
+    for (const line of lines) {
+      if (line?.speak) ttsUrl(line.speak).catch((err) => console.warn('ElevenLabs voice not ready:', err.message));
+    }
+  }
   for (const line of lines) speechQueue = speechQueue.then(() => speakLine(line));
   return speechQueue;
 }
@@ -129,11 +136,14 @@ async function speakLine(line, force = false) {
   await browserSpeak(line);
 }
 
-async function ttsUrl(speak) {
-  const key = `${speak.lang}|${speak.text}`;
+// One request per distinct line, shared by everyone waiting for it; a failed one is asked again next time.
+function ttsUrl(speak) {
+  const key = `${speak.lang}|${speak.tone ?? ''}|${speak.text}`;
   if (!ttsCache.has(key)) {
-    const { audio, mime } = await postJson('/api/tts', { text: speak.text, language: speak.lang });
-    ttsCache.set(key, `data:${mime};base64,${audio}`);
+    const pending = postJson('/api/tts', { text: speak.text, language: speak.lang, tone: speak.tone ?? null })
+      .then(({ audio, mime }) => `data:${mime};base64,${audio}`);
+    pending.catch(() => ttsCache.delete(key));
+    ttsCache.set(key, pending);
   }
   return ttsCache.get(key);
 }
@@ -778,6 +788,8 @@ async function init() {
   try {
     const response = await fetch('/api/config');
     if (response.ok) app = { ...app, config: await response.json() };
+    // The first Eleven v3 request of a session is slow; asking for the greeting now warms the voice up before the demo.
+    if (app.config.tts) ttsUrl(app.chat[0].line.speak).catch((err) => console.warn('Voice warm-up failed:', err.message));
   } catch (err) {
     console.warn('Config unavailable; running the demo path.', err.message);
   }

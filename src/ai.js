@@ -2,9 +2,12 @@
 // Pure functions, tested without network. Any failure returns null; the caller then falls back to the rules
 // in parse.js, and flows.js re-checks whatever a model returns.
 import { INTENTS } from './parse.js';
+import { VOICE_TONES } from './lines.js';
 
 export const MODEL = 'gpt-6-luna'; // OpenAI's most efficient current model; this is labelling, not reasoning
-export const TTS_MODEL = 'eleven_multilingual_v2'; // ElevenLabs' quality model; it reads amounts and dates well
+export const TTS_MODEL = 'eleven_v3'; // ElevenLabs' expressive model: it takes audio tags such as [warmly]
+export const TTS_STABILITY = 0.5; // Eleven v3's "Natural" setting: expressive, without drifting from the voice
+export { VOICE_TONES };
 export const OPENAI_CHAT_URL = 'https://api.openai.com/v1/chat/completions';
 export const ELEVENLABS_TTS_URL = 'https://api.elevenlabs.io/v1/text-to-speech';
 export const WISPR_STT_URL = 'https://platform-api.wisprflow.ai/api/v1/dash/api';
@@ -12,10 +15,11 @@ export const TONES = Object.freeze(['calm', 'annoyed', 'unsure']);
 export const LANGUAGE_CODES = Object.freeze(['hi-IN', 'ta-IN', 'en-IN']);
 // What Wispr listens for: the owner speaks Tanglish; each buyer speaks their saved language, often mixed with English.
 export const LISTEN_LANGUAGES = Object.freeze({ owner: ['ta', 'en'], hi: ['hi', 'en'], ta: ['ta', 'en'], en: ['en'] });
-// The voice KaasuPesu speaks each language with: Indian customer-care voices from the ElevenLabs library.
-const HINDI_VOICE = 'jUjRbhZWoMK4aDciW36V'; // Anika
-const TAMIL_VOICE = 'Nda4CxqYPMJ65wadFnhJ'; // Harini, who also speaks Indian English
-export const TTS_VOICES = Object.freeze({ 'hi-IN': HINDI_VOICE, 'ta-IN': TAMIL_VOICE, 'en-IN': TAMIL_VOICE });
+// The voice KaasuPesu speaks each language with, from the ElevenLabs library: voices made for human-sounding calls.
+const HINDI_VOICE = 'kiaJRdXJzloFWi6AtFBf'; // Tarini, calm and assertive, made for collection and follow-up calls
+const TAMIL_VOICE = 'mGboHvCVOXWYeFL8KTR0'; // Yazhini, friendly and warm, made for human-like calling agents
+const ENGLISH_VOICE = 'Nda4CxqYPMJ65wadFnhJ'; // Harini, Indian English
+export const TTS_VOICES = Object.freeze({ 'hi-IN': HINDI_VOICE, 'ta-IN': TAMIL_VOICE, 'en-IN': ENGLISH_VOICE });
 
 const MAX_OUTPUT_TOKENS = 400;
 const LIMITS = { name: 60, business: 80, dateText: 60, reason: 120 };
@@ -141,9 +145,11 @@ export function readSttResult(json) {
   return { transcript: json.text.trim(), language: typeof json.detected_language === 'string' ? json.detected_language : null };
 }
 
-// ElevenLabs text-to-speech: the voice for the line's language; MP3 unless a format is given. Multilingual v2 takes
-// no language code: it speaks the language of the script it is given (Devanagari, Tamil script or English).
-export function buildTtsRequest(text, languageCode, format = 'mp3_44100_128') {
+// ElevenLabs text-to-speech: the voice for the line's language, MP3 unless a format is given, and the line's tone as
+// an audio tag in front of the text. The model speaks the language of the script it is given.
+export function buildTtsRequest(text, languageCode, { tone = null, format = 'mp3_44100_128' } = {}) {
   if (!LANGUAGE_CODES.includes(languageCode)) throw new Error(`unsupported language: ${languageCode}`);
-  return { url: `${ELEVENLABS_TTS_URL}/${TTS_VOICES[languageCode]}?output_format=${format}`, body: { text, model_id: TTS_MODEL } };
+  if (tone !== null && !VOICE_TONES.includes(tone)) throw new Error(`unsupported tone: ${tone}`);
+  const body = { text: tone ? `[${tone}] ${text}` : text, model_id: TTS_MODEL, voice_settings: { stability: TTS_STABILITY } };
+  return { url: `${ELEVENLABS_TTS_URL}/${TTS_VOICES[languageCode]}?output_format=${format}`, body };
 }

@@ -137,6 +137,11 @@ export function speakAmounts(text, lang) {
 // gets an ordinal ("30th November"), which it reads as "thirtieth".
 
 const TAMIL_MONTHS = ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
+// Tamil days as ordinal words: Eleven v3 misread digits in "12-ஆம் தேதி" in some takes (the 15th as the 11th).
+const TAMIL_DAYS = ['', 'ஒன்றாம்', 'இரண்டாம்', 'மூன்றாம்', 'நான்காம்', 'ஐந்தாம்', 'ஆறாம்', 'ஏழாம்', 'எட்டாம்', 'ஒன்பதாம்', 'பத்தாம்',
+  'பதினொன்றாம்', 'பன்னிரண்டாம்', 'பதின்மூன்றாம்', 'பதினான்காம்', 'பதினைந்தாம்', 'பதினாறாம்', 'பதினேழாம்', 'பதினெட்டாம்',
+  'பத்தொன்பதாம்', 'இருபதாம்', 'இருபத்தொன்றாம்', 'இருபத்திரண்டாம்', 'இருபத்துமூன்றாம்', 'இருபத்துநான்காம்', 'இருபத்தைந்தாம்',
+  'இருபத்தாறாம்', 'இருபத்தேழாம்', 'இருபத்தெட்டாம்', 'இருபத்தொன்பதாம்', 'முப்பதாம்', 'முப்பத்தொன்றாம்'];
 const HINDI_MONTHS = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
 const HINDI_DAYS = ['', 'एक', 'दो', 'तीन', 'चार', 'पाँच', 'छह', 'सात', 'आठ', 'नौ', 'दस', 'ग्यारह', 'बारह', 'तेरह', 'चौदह', 'पंद्रह',
   'सोलह', 'सत्रह', 'अठारह', 'उन्नीस', 'बीस', 'इक्कीस', 'बाईस', 'तेईस', 'चौबीस', 'पच्चीस', 'छब्बीस', 'सत्ताईस', 'अट्ठाईस', 'उनतीस', 'तीस', 'इकतीस'];
@@ -154,7 +159,7 @@ export function speakDates(text, lang) {
   return text.replace(WRITTEN_DATE, (_, dayFirst, monthAfter, monthFirst, dayAfter, ending = '') => {
     const day = Number(dayFirst ?? dayAfter);
     const month = MONTHS.indexOf(monthAfter ?? monthFirst);
-    if (lang === 'ta') return `${TAMIL_MONTHS[month]} ${day}-ஆம் தேதி${tamilEnding(ending.slice(1))}`;
+    if (lang === 'ta') return `${TAMIL_MONTHS[month]} ${TAMIL_DAYS[day]} தேதி${tamilEnding(ending.slice(1))}`;
     if (lang === 'hi') return `${HINDI_DAYS[day]} ${HINDI_MONTHS[month]}${ending}`;
     return dayFirst ? `${ordinal(day)} ${MONTHS[month]}${ending}` : `${MONTHS[month]} ${ordinal(day)}${ending}`;
   });
@@ -163,13 +168,20 @@ export function speakDates(text, lang) {
 // What a voice is given: the line with its amounts and dates written the way that voice reads them right.
 const forVoice = (text, lang) => speakDates(speakAmounts(text, lang), lang);
 
+// How each line should sound. The server turns the tone into an Eleven v3 audio tag ("[warmly] ..."), so it never
+// reaches the screen or the browser's voice. Warm by default: a polite reminder to a customer the owner wants to
+// keep; gentle about a missed promise, calm for the law, cheerful when the buyer commits.
+export const VOICE_TONES = Object.freeze(['warmly', 'gently', 'calmly', 'cheerfully']);
+const TONE_BY_KEY = Object.freeze({ missedPromise: 'gently', legal: 'calmly', confirmPromise: 'cheerfully', thanks: 'cheerfully', calling: 'cheerfully' });
+const toneOf = (key) => TONE_BY_KEY[key] ?? 'warmly';
+
 // --- Lines to the owner (Tanglish on screen, Tamil script for a Tamil voice) -------------------------
 
 const LANGUAGE_NAMES = { hi: ['Hindi', 'ஹிந்தி'], ta: ['Tamil', 'தமிழ்'], en: ['English', 'இங்கிலீஷ்'] };
 const SAID = { he: ['sonnaru', 'சொன்னாரு'], she: ['sonnaanga', 'சொன்னாங்க'], they: ['sonnaanga', 'சொன்னாங்க'] };
 
 function ownerLine(key, text, tamil) {
-  return { key, text, gloss: null, speak: { lang: 'ta-IN', text: forVoice(tamil, 'ta') }, fallback: forVoice(text, 'en') };
+  return { key, text, gloss: null, speak: { lang: 'ta-IN', text: forVoice(tamil, 'ta'), tone: toneOf(key) }, fallback: forVoice(text, 'en') };
 }
 const spokenDigits = (groups) => groups.split(' ').map((group) => group.split('').join(' ')).join(', ');
 
@@ -203,7 +215,7 @@ export const ownerLines = {
   ),
   amountChoice: (heard, other) => {
     const text = `${capitalise(amountWords(heard))}-aa, ${amountWords(other)}-aa?`;
-    return { key: 'amountChoice', text, gloss: null, speak: { lang: 'en-IN', text }, fallback: text };
+    return { key: 'amountChoice', text, gloss: null, speak: { lang: 'en-IN', text, tone: toneOf('amountChoice') }, fallback: text };
   },
   whatToChange: () => ownerLine('whatToChange', 'Edhu maaththanum?', 'எது மாத்தணும்?'),
   notHeard: () => ownerLine('notHeard', 'Sariya kekkala, innoru thadava sollunga.', 'சரியா கேக்கல, இன்னொரு தடவ சொல்லுங்க.'),
@@ -214,7 +226,7 @@ export const ownerLines = {
   askNumber: (name) => ownerLine('askNumber', `${name} number illa. Number sollunga.`, `${name} நம்பர் இல்ல. நம்பர் சொல்லுங்க.`),
   readDigits: (groups) => ({
     key: 'readDigits', text: `${groups}, sariyaa?`, gloss: null,
-    speak: { lang: 'ta-IN', text: `${spokenDigits(groups)}, சரியா?` }, fallback: `${spokenDigits(groups)}, sariyaa?`,
+    speak: { lang: 'ta-IN', text: `${spokenDigits(groups)}, சரியா?`, tone: toneOf('readDigits') }, fallback: `${spokenDigits(groups)}, sariyaa?`,
   }),
   calling: (name) => ownerLine('calling', `Seri, ${name}-ku call pannren.`, `சரி, ${name}-க்கு கால் பண்றேன்.`),
   voiceNote: (outcome, v) => VOICE_NOTES[outcome](v, SAID[v.pronoun] ?? SAID.they),
@@ -327,5 +339,5 @@ export function buyerLine(key, language, vars) {
   const entry = BUYER[key];
   const gloss = entry.en(vars);
   const text = (entry[language] ?? entry.en)(vars);
-  return { key, text, gloss, speak: { lang: `${language}-IN`, text: forVoice(text, language) }, fallback: forVoice(gloss, 'en') };
+  return { key, text, gloss, speak: { lang: `${language}-IN`, text: forVoice(text, language), tone: toneOf(key) }, fallback: forVoice(gloss, 'en') };
 }

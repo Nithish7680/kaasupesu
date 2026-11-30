@@ -52,7 +52,7 @@ flowchart LR
 |---|---|---|
 | Hearing | Chrome's speech recognition, en-IN | Wispr Flow: 16 kHz WAV; listens for Tamil and English from the owner, or the buyer's language and English; contact names and the last question go as context |
 | Reading | Rules in `parse.js` | OpenAI `gpt-6-luna`, Chat Completions, reasoning effort `none`, strict JSON schema; the rules re-check the answer |
-| Speaking | The browser's voices | ElevenLabs `eleven_multilingual_v2`, MP3: one Indian voice for Hindi, one for Tamil and English |
+| Speaking | The browser's voices | ElevenLabs `eleven_v3`, MP3, with a tone tag on each line (`[warmly]`, `[gently]`, `[calmly]`, `[cheerfully]`, added by the server): Tarini for Hindi, Yazhini for Tamil, Harini for English |
 
 `GET /api/config` tells the browser which parts are on. Wispr is offered only when GPT reading is on, because Wispr
 may write Tamil or Devanagari, which the rules can't read.

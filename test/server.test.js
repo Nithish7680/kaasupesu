@@ -55,4 +55,6 @@ test('an ElevenLabs key alone turns on only the voice, and the address rule with
   t.after(() => child.kill());
   assert.deepEqual(await configFor(8794), { stt: false, tts: true, llm: false });
   assert.equal(await statusFor(8794, '192.168.1.20:8794'), 403);
+  const odd = await fetch('http://127.0.0.1:8794/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"text":"hello","language":"en-IN","tone":"shouting"}' });
+  assert.equal(odd.status, 400); // a tone the lines never use is refused before ElevenLabs is asked
 });

@@ -32,7 +32,7 @@ async function post(route, body, type = 'application/json') {
 
 // The owner's note as speech, for Wispr to hear: ElevenLabs speaks it as raw 16-bit PCM at Wispr's 16 kHz.
 async function spokenOwnerNote() {
-  const { url, body } = buildTtsRequest(OWNER_SCRIPT, 'ta-IN', `pcm_${WAV_RATE}`);
+  const { url, body } = buildTtsRequest(OWNER_SCRIPT, 'ta-IN', { format: `pcm_${WAV_RATE}` });
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY, 'Content-Type': 'application/json' },

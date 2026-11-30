@@ -77,16 +77,19 @@ test('an extraction is cleaned before the code uses it', () => {
   assert.equal(validateExtraction('nope'), null);
 });
 
-test('the ElevenLabs request speaks each line with the voice for its language, as MP3', () => {
-  const hindi = buildTtsRequest('नमस्ते', 'hi-IN');
-  assert.equal(TTS_MODEL, 'eleven_multilingual_v2');
-  assert.deepEqual(hindi.body, { text: 'नमस्ते', model_id: TTS_MODEL }); // Multilingual v2 takes no language code
+test('the ElevenLabs request speaks each line with the voice for its language, as MP3, in the tone the line asks for', () => {
+  const hindi = buildTtsRequest('नमस्ते', 'hi-IN', { tone: 'warmly' });
+  assert.equal(TTS_MODEL, 'eleven_v3'); // the model that takes audio tags
+  // The tone goes in as an audio tag; "Natural" stability keeps the voice expressive without drifting.
+  assert.deepEqual(hindi.body, { text: '[warmly] नमस्ते', model_id: TTS_MODEL, voice_settings: { stability: 0.5 } });
   assert.equal(hindi.url, `https://api.elevenlabs.io/v1/text-to-speech/${TTS_VOICES['hi-IN']}?output_format=mp3_44100_128`);
-  assert.ok(buildTtsRequest('வணக்கம்', 'ta-IN').url.includes(`/${TTS_VOICES['ta-IN']}?`));
-  assert.notEqual(TTS_VOICES['ta-IN'], TTS_VOICES['hi-IN']);
-  assert.equal(TTS_VOICES['en-IN'], TTS_VOICES['ta-IN']); // Harini speaks Indian English too
-  assert.ok(buildTtsRequest('வணக்கம்', 'ta-IN', 'pcm_16000').url.endsWith('output_format=pcm_16000'));
+  assert.equal(buildTtsRequest('नमस्ते', 'hi-IN').body.text, 'नमस्ते'); // no tone, no tag
+  assert.equal(TTS_VOICES['hi-IN'], 'kiaJRdXJzloFWi6AtFBf'); // Tarini, a calm and assertive recovery-call voice
+  assert.equal(TTS_VOICES['ta-IN'], 'mGboHvCVOXWYeFL8KTR0'); // Yazhini, a warm voice for human-like calling agents
+  assert.equal(TTS_VOICES['en-IN'], 'Nda4CxqYPMJ65wadFnhJ'); // Harini, Indian English
+  assert.ok(buildTtsRequest('வணக்கம்', 'ta-IN', { format: 'pcm_16000' }).url.endsWith('output_format=pcm_16000'));
   assert.throws(() => buildTtsRequest('hello', 'fr-FR'));
+  assert.throws(() => buildTtsRequest('hello', 'en-IN', { tone: 'shouting' })); // only the tones the lines use
 });
 
 test('the Wispr body sends base64 WAV, the languages to listen for, the names and the question just asked', () => {

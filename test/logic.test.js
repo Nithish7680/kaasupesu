@@ -553,13 +553,13 @@ test('the screen keeps ₹2,50,000 while the voice hears lakh and thousand', asy
   assert.match(english.speak.text, /The one crore rupees bill/);
 });
 
-test('dates are spoken so each voice reads them right: Tamil "N-ஆம் தேதி", Hindi words, English ordinals', async () => {
+test('dates are spoken so each voice reads them right: Tamil and Hindi days as words, English ordinals', async () => {
   const { speakDates } = await import('../src/lines.js');
   // Tamil: the month in Tamil script and "N-ஆம் தேதி", with the line's ending joined on as spoken
-  assert.equal(speakDates('40 ஆயிரம் ரூபாய், October 12 பில்.', 'ta'), '40 ஆயிரம் ரூபாய், அக்டோபர் 12-ஆம் தேதி பில்.');
-  assert.equal(speakDates('20 October பில் 25 ஆயிரம் ரூபாய்', 'ta'), 'அக்டோபர் 20-ஆம் தேதி பில் 25 ஆயிரம் ரூபாய்');
-  assert.equal(speakDates('Ramesh sir November 30-க்குள்ள பே', 'ta'), 'Ramesh sir நவம்பர் 30-ஆம் தேதிக்குள்ள பே');
-  assert.equal(speakDates('நீங்க 15 November-னு சொல்லியிருந்தீங்க.', 'ta'), 'நீங்க நவம்பர் 15-ஆம் தேதின்னு சொல்லியிருந்தீங்க.');
+  assert.equal(speakDates('40 ஆயிரம் ரூபாய், October 12 பில்.', 'ta'), '40 ஆயிரம் ரூபாய், அக்டோபர் பன்னிரண்டாம் தேதி பில்.');
+  assert.equal(speakDates('20 October பில் 25 ஆயிரம் ரூபாய்', 'ta'), 'அக்டோபர் இருபதாம் தேதி பில் 25 ஆயிரம் ரூபாய்');
+  assert.equal(speakDates('Ramesh sir November 30-க்குள்ள பே', 'ta'), 'Ramesh sir நவம்பர் முப்பதாம் தேதிக்குள்ள பே');
+  assert.equal(speakDates('நீங்க 15 November-னு சொல்லியிருந்தீங்க.', 'ta'), 'நீங்க நவம்பர் பதினைந்தாம் தேதின்னு சொல்லியிருந்தீங்க.');
   // Hindi: the day as a word and the month in Devanagari
   assert.equal(speakDates('तो, 30 November।', 'hi'), 'तो, तीस नवंबर।');
   assert.equal(speakDates('12 October का 40 हज़ार रुपये', 'hi'), 'बारह अक्टूबर का 40 हज़ार रुपये');
@@ -567,6 +567,7 @@ test('dates are spoken so each voice reads them right: Tamil "N-ஆம் தே
   assert.equal(speakDates('So, 30 November.', 'en'), 'So, 30th November.');
   assert.equal(speakDates('1 December, 22 May, 3 June, 11 July, 23 August', 'en'), '1st December, 22nd May, 3rd June, 11th July, 23rd August');
   assert.equal(speakDates('forty thousand rupees, October 12 bill.', 'en'), 'forty thousand rupees, October 12th bill.');
+  assert.equal(speakDates('1 December, 21 May, 31 July', 'ta'), 'டிசம்பர் ஒன்றாம் தேதி, மே இருபத்தொன்றாம் தேதி, ஜூலை முப்பத்தொன்றாம் தேதி');
   // Phone digits and years are left alone
   assert.equal(speakDates('9 8 4 4 0, 1 2 3 4 5, சரியா?', 'ta'), '9 8 4 4 0, 1 2 3 4 5, சரியா?');
   assert.equal(speakDates('October 2026', 'en'), 'October 2026');
@@ -576,10 +577,28 @@ test('the screen keeps "October 12" and "30 November" while each voice hears its
   const { ownerLines, buyerLine } = await import('../src/lines.js');
   const readBack = ownerLines.readBack({ business: 'Sharma Garments', amount: 40000, billDate: '2026-10-12', contactName: 'Ramesh', language: 'hi' });
   assert.match(readBack.text, /October 12 bill/);
-  assert.match(readBack.speak.text, /40 ஆயிரம் ரூபாய், அக்டோபர் 12-ஆம் தேதி பில்/);
+  assert.match(readBack.speak.text, /40 ஆயிரம் ரூபாய், அக்டோபர் பன்னிரண்டாம் தேதி பில்/);
   assert.match(readBack.fallback, /forty thousand rupees, October 12th bill/);
   const hindi = buyerLine('confirmPromise', 'hi', { date: '30 November' });
   assert.equal(hindi.text, 'तो, 30 November।');
   assert.equal(hindi.speak.text, 'तो, तीस नवंबर।');
   assert.equal(hindi.fallback, 'So, 30th November.');
+});
+
+test('every line KaasuPesu speaks carries a tone for the voice, and no tag reaches the screen or the browser voice', async () => {
+  const { ownerLines, buyerLine, VOICE_TONES } = await import('../src/lines.js');
+  const vars = { callName: 'Ramesh ji', owner: 'Lakshmi Fabrics', city: 'Tiruppur', amount: '40,000', day: '12 October', date: '30 November' };
+  const lines = [
+    ownerLines.greeting(), ownerLines.amountChoice(40000, 14000), ownerLines.readDigits('98440 12345'),
+    ownerLines.readBack({ business: 'Sharma Garments', amount: 40000, billDate: '2026-10-12', contactName: 'Ramesh', language: 'hi' }),
+    ...['greeting', 'missedPromise', 'legal', 'confirmPromise', 'thanks'].flatMap((key) => ['hi', 'ta', 'en'].map((lang) => buyerLine(key, lang, vars))),
+  ];
+  for (const line of lines) {
+    assert.ok(VOICE_TONES.includes(line.speak.tone), `${line.key}: ${line.speak.tone}`);
+    assert.ok(![line.text, line.speak.text, line.fallback].join(' ').includes('['), line.key);
+  }
+  assert.equal(buyerLine('legal', 'hi', vars).speak.tone, 'calmly');
+  assert.equal(buyerLine('missedPromise', 'ta', vars).speak.tone, 'gently');
+  assert.equal(buyerLine('confirmPromise', 'hi', vars).speak.tone, 'cheerfully');
+  assert.equal(buyerLine('greeting', 'hi', vars).speak.tone, 'warmly');
 });

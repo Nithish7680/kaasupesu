@@ -139,7 +139,7 @@ Two paths:
   and close variants, not free speech.
 - **AI, keys in `.env`.** Wispr Flow's REST API transcribes (16 kHz WAV; it listens for Tamil and English from
   the owner, or the buyer's language and English, with the contact names and the last question as context).
-  ElevenLabs `eleven_multilingual_v2` speaks, with an Indian voice for each language. OpenAI `gpt-6-luna` (Chat Completions, reasoning effort `none`, strict JSON
+  ElevenLabs Eleven v3 (`eleven_v3`) speaks, with a voice made for calls in each language and a tone tag on each line. OpenAI `gpt-6-luna` (Chat Completions, reasoning effort `none`, strict JSON
   schema) reads the owner's note and labels the buyer's reply. Each key turns on its own part. Code re-checks every
   label against the seven intents and re-resolves every date; any error, refusal or unreadable answer falls back
   to the rules, and a failed voice falls back to the browser's.
@@ -265,6 +265,16 @@ decisions and the verification log instead of copying them.
   for Hindi, Harini for Tamil and Indian English. It costs $0.08 per 1,000 characters (about a minute of speech),
   against OpenAI's estimated $0.015 a minute. `ELEVENLABS_API_KEY` turns on only the voice, and the `Host` check
   with it; without it, the browser's voice speaks. OpenAI had deprecated `gpt-4o-mini-tts` (shutdown 6 Jan 2027).
+- **Voice: Eleven v3 with a tone on each line, and voices made for calls (30 Nov)**, replacing Multilingual v2 at the
+  owner's request for an emotive, human voice that does not sound like AI. Eleven v3 takes audio tags; each line
+  carries a tone (`[warmly]` by default, `[gently]` for a missed promise, `[calmly]` for the MSME law, `[cheerfully]`
+  when the buyer commits), and only the server adds the tag, so the screen and the browser's voice never see it.
+  Voices from the ElevenLabs library, chosen by what they were made for: Tarini (Hindi), "calm and assertive" for
+  collection calls; Yazhini (Tamil), "friendly and warm" for human-like calling agents; Harini stays for English.
+  Stability 0.5, v3's "Natural". v3 is slower (about 2 s a line warm, up to 15 s for the first request of a
+  session), so the app asks for every line's audio at once and warms the voice up with the greeting on load. In
+  some takes v3 misread Tamil day digits ("15-ஆம்" as the 11th), so Tamil days are now ordinal words
+  ("பதினைந்தாம் தேதி"). Most of ElevenLabs' pricing pages list v3 at the same price per character as Multilingual v2.
 - **Wispr may write Tamil in Tamil script and Hindi in Devanagari** (Wispr says Hindi plus English does not give
   Roman Hindi). The model is asked for names and dates in English letters, because the rules re-read them, and
   yes/no also matches Tamil-script and Devanagari words, with the same negations as the Roman list (later, wait,
@@ -318,7 +328,7 @@ everything), sign-in, and more than one owner.
   browser's recognition. Anything in `WISPR_API_KEY` sends every recording to Wispr, with no fallback.
 - Which script Wispr returns for Tanglish and Hinglish is unknown until a real run. If Tamil script breaks the
   owner's read-back or amount choice, set `LISTEN_LANGUAGES.owner` in `src/ai.js` to `['en']`.
-- The ElevenLabs voices (Anika for Hindi; Harini for Tamil and English) are library voices that ElevenLabs added to
+- The ElevenLabs voices (Tarini for Hindi, Yazhini for Tamil, Harini for English) are library voices that ElevenLabs added to
   the owner's voices on first use. Whether they sound natural is the owner's call (plan step 6): listen before
   recording.
 - Browser voices: desktop Chrome usually has Hindi but not Tamil; without a Tamil voice the app speaks the
@@ -339,6 +349,14 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, the voice on Eleven v3 with tones: three tests written first failed (the model, the tone guard, the
+  tone on every line), then two more for Tamil day words; `npm test` **82/82**. Live, with the owner's key: a tag is
+  never read aloud (OpenAI's two transcription models on the MSME line in Hindi, a missed promise and the read-back
+  in Tamil, the promise in Hindi); amounts and dates come back right, Tamil dates in two takes each after the switch
+  to day words; `/api/tts` refuses an unknown tone with 400; v3 takes about 1 to 5 s a line warm. `npm run smoke`
+  **5 of 6** (ElevenLabs Hindi and Tamil and GPT pass; Wispr has no key). The typed demo at 1328 px and 375 px, the
+  judge view and the dictation check pass. Not checked by ear: whether the voices sound human; that is the owner's call.
 
 - 2026-11-30, the ₹500-note theme (built on the logo work from a parallel session, after it said it was done with
   the files): `npm test` **81/81**; the typed demo at 1328 px and at 375 px (after hiding the thread when the layout

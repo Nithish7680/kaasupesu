@@ -151,7 +151,9 @@ async function handleTts(req, res) {
   if (!ELEVENLABS_KEY) throw new HttpError(503, 'tts_not_configured');
   const body = await readJson(req);
   if (!ai.LANGUAGE_CODES.includes(body.language)) throw new HttpError(400, 'bad_language');
-  const { url, body: payload } = ai.buildTtsRequest(requireText(body.text, LIMITS.speech), body.language);
+  const tone = body.tone ?? null;
+  if (tone !== null && !ai.VOICE_TONES.includes(tone)) throw new HttpError(400, 'bad_tone');
+  const { url, body: payload } = ai.buildTtsRequest(requireText(body.text, LIMITS.speech), body.language, { tone });
   const response = await callProvider('elevenlabs', url, { 'xi-api-key': ELEVENLABS_KEY }, payload);
   const audio = Buffer.from(await response.arrayBuffer());
   if (!audio.length) throw new HttpError(502, 'tts_unusable');
