@@ -129,6 +129,7 @@ Round 3 ends if shortlisted).
 | Container | `Dockerfile`, `docker-compose.yml`, `.dockerignore` | Node 22 and the app's files, no install step. Listens on 0.0.0.0 and never gets keys. |
 | Pitch deck (local only) | `deck/` (ignored by git): `deck.html`, `render.mjs`, `textcheck.py` | HTML printed to PDF by headless Chromium in IBM Plex Sans. `render.mjs` checks the ASD-STE100 rules; `textcheck.py` reads the PDF as pypdf does. |
 | Screen | `public/index.html`, `public/app.js`, `public/fonts/` | Vanilla JS; imports the same `src/` modules the tests use. One self-hosted font (OFL). |
+| Logo (not served) | `brand/` | A coin with a speech tail and a drawn ₹, in two colourways: SVG (mark, lockup, favicon) and transparent PNGs. Not in the image or the Vercel build, so it can't affect `docker compose up`. |
 
 Two paths:
 
@@ -222,6 +223,26 @@ decisions and the verification log instead of copying them.
   window, the zoom the owner chose by hand), never below 65% and never above 100%; narrow windows stack instead.
   The owner then asked for tablet size: the frames are 520 px wide with a hole-punch camera, so both conversations
   show more lines, and the layout is sized for about 1560 by 990 px.
+- **The logo is a speaking coin (30 Nov)**: "kaasu" is an old gold coin and "pesu" is to talk, so the mark is a coin
+  with a speech tail and a rupee sign inside, and the silhouette alone says both. It is two flat colours, the page's
+  own ink `#161616` and haldi `#f2b200`, in two colourways: an ink coin for light and haldi pages, a haldi coin for
+  dark pages and for the favicon (an ink one vanishes on a dark tab bar). The ₹ is drawn as strokes because Bricolage
+  Grotesque has no ₹ glyph, and no Tamil either. The wordmark "KaasuPesu" is Bricolage outlined to paths (Kaasu at
+  800, Pesu at 500: the heavy coin, then the lighter talk), so no logo file needs a font. A heavier favicon variant
+  opens the gap between the ₹'s bars so it holds at 16 px. The Tamil name is not in the lockup: no Tamil font ships
+  with the repo. The files are in `brand/`. The page draws the logo once, as an SVG sprite in `public/index.html`
+  (the header's mark and the bold one), coloured by the page's own tokens so it flips with the theme; the owner
+  phone's app bar uses the bold one, and the header sets "Kaasu" at 800 and "Pesu" at 500, as the lockup does. The
+  favicon is a `data:` URI (a haldi coin, every `#` written as `%23`), so no new file needs the server's `STATIC`
+  map, `vercel.json` or the server test. In the ₹500-note theme, now the default, the header mark and the app icon
+  are a teal coin with a white ₹ (set through `--logo-coin` and `--logo-glyph`); the favicon stays the haldi coin.
+- **The ₹500-note theme is the default (30 Nov)**: the owner asked for a theme like the ₹500 note. The page takes
+  the note's stone grey and peach, the teal-to-blue of its colour-shifting ink, engraved wave and rosette lines, a
+  dashed colour-shift thread beside the story, and microtext ("KAASUPESU · காசு பேசு · कासु पेसु") along the top
+  and bottom. It is an homage, not a copy: no portrait, no national emblem, no bank wording and no "500", because
+  reproducing Indian banknotes is restricted and the emblem's use is protected by law. A Theme switch beside Sound
+  brings back the turmeric poster (the choice is kept in the browser when storage allows). The accent variable is
+  `--accent` now, not `--haldi`, since it is teal in one theme and turmeric in the other.
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -316,6 +337,29 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, the ₹500-note theme (built on the logo work from a parallel session, after it said it was done with
+  the files): `npm test` **81/81**; the typed demo at 1328 px and at 375 px (after hiding the thread when the layout
+  stacks: it made 375 px scroll sideways); the judge view; the dictation check; the logo check from that session
+  (light and dark: the name, the mark and icon sizes, the favicon, no console errors). No window from 375 px to
+  1920 px scrolls sideways. Screenshots viewed at 1328x741: a call in progress (light) and the ended call (dark).
+
+- 2026-11-30, the logo in the page and the favicon (only `public/index.html` changed): a new browser check passes in
+  light and dark at 1322 px: the name still reads "KaasuPesu" with Pesu at weight 500, the header mark and the app
+  icon keep their 44:34 size ratio (the layout scales itself, so not the raw pixels), the favicon data URI decodes as
+  an image, no `#` is left raw in it, and there are zero console errors or failed requests. Screenshots viewed at
+  1322x746 (light and dark), a close-up of the header, and 390 px: the coin is ink on the yellow page and haldi on the
+  dark page, and the app bar shows a haldi coin. `npm test` **81/81**; the typed demo **10/10** at 375 px and at
+  1280 px; the judge view **9/9**; the dictation check **5/5**. Not checked: a real browser tab, where the favicon
+  is only known to decode, and how it looks at 16 px in a tab bar.
+
+- 2026-11-30, the logo: the five SVGs parse (`xmllint`), use only the two colours, and hold no text, font or image
+  reference; the four PNGs are transparent (corner alpha 0), 1024x1024 for the marks and 1600x375 for the lockups.
+  Rendered with the cached headless shell and viewed on haldi, ink and white, large and at 64, 32 and 16 px; the
+  outlined wordmark was set beside live Bricolage text (font loaded: true) and matches. A first draft had two small
+  nubs where the tail meets the coin: found by zooming in, fixed, and viewed again. At 16 px the full mark is a smudge
+  and even the favicon variant shows a blurred ₹ inside a clear speech-bubble silhouette; at 32 px the ₹ reads.
+  `npm test` **81/81**. The page and the server were unchanged then; the next entry up wires the logo in.
 
 - 2026-11-30, tablet-sized frames: the page fits with no scrolling at 1322x746 (zoom 0.75) up to 1920x1080 (1);
   a window-sized screenshot at 1328x741 in the middle of the call viewed. `npm test` **81/81**; the typed demo

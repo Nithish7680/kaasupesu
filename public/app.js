@@ -745,6 +745,35 @@ function fitToWindow() {
 window.addEventListener('resize', fitToWindow);
 fitToWindow();
 
+// Two themes: the ₹500 note (the default) and turmeric. The choice is kept in this browser when storage allows;
+// in a private window it lasts until the page is closed.
+const THEMES = { note: '₹500 note', turmeric: 'Turmeric' };
+const THEME_KEY = 'kaasupesu-theme';
+const $theme = document.getElementById('theme');
+
+function applyTheme(name) {
+  document.documentElement.dataset.theme = name;
+  $theme.textContent = `Theme: ${THEMES[name]}`;
+  try {
+    localStorage.setItem(THEME_KEY, name);
+  } catch (err) {
+    console.warn('Theme not saved:', err.message);
+  }
+}
+
+function savedTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY);
+  } catch (err) {
+    console.warn('Saved theme unavailable:', err.message);
+    return null;
+  }
+}
+
+const startTheme = savedTheme();
+applyTheme(THEMES[startTheme] ? startTheme : 'note');
+$theme.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'note' ? 'turmeric' : 'note'));
+
 async function init() {
   try {
     const response = await fetch('/api/config');

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="note">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KaasuPesu prototype</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 2 94 94'%3E%3Ccircle cx='50' cy='45' r='41' fill='%23f2b200'/%3E%3Cpath d='M19.5 70.1 Q17 88 5 96 Q27 96 40.4 83.3 Z' fill='%23f2b200' stroke='%23f2b200' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M33 24H67.5M33 39H67.5M36 24H46.5A15.5 15.5 0 0 1 46.5 55H36L64.5 73' fill='none' stroke='%23161616' stroke-width='9.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   /* A turmeric poster: the story on the left (what KaasuPesu does and which of its five steps the demo is on), and two
      phones on the right, so a viewer sees both ends of the chase at once. Haldi yellow is the brand ("kaasu" is an old
@@ -18,7 +18,7 @@
   :root {
     --page: #f2b200; --page-glow: #ffd54d; --page-ink: #161616; --page-muted: #4a3a00;
     --bg: #f7f7f4; --field: #ffffff; --ink: #161616; --muted: #5d5d58; --line: #dddcd6; --soft: #ecebe6;
-    --haldi: #f2b200; --on-haldi: #161616; --mine: #fbeec4; --ok: #1d6a3b; --warn: #b3261e; --live: #b42318;
+    --accent: #f2b200; --on-accent: #161616; --mine: #fbeec4; --ok: #1d6a3b; --warn: #b3261e; --live: #b42318;
     --bar: #161616; --on-bar: #f7f7f4; --wa: #d9fdd3; --bezel: #161616;
     --sans: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -32,11 +32,42 @@
       --mine: #3a2f10; --ok: #7fd19b; --warn: #ff8f85; --bar: #050505; --wa: #134d37; --bezel: #000000;
     }
   }
+  /* The ₹500-note theme (the default): the note's stone grey and peach, the teal-to-blue of its colour-shifting ink,
+     engraved wave and rosette lines, a windowed thread and microtext. An homage only: no portrait, emblem, bank
+     wording or denomination, because reproducing Indian banknotes is restricted. The Theme switch in the story
+     column brings back the turmeric theme. */
+  :root[data-theme="note"] {
+    --page: #c9c8b9; --page-glow: #ecd5c1; --page-ink: #26332d; --page-muted: #4b5a52;
+    --bg: #f7f6f0; --soft: #e9e7dd; --line: #d9d6c9; --mine: #f3e3d4; --accent: #23786b; --on-accent: #ffffff;
+    --bar: #26332d; --bezel: #26332d; --rosette: rgb(35 120 107 / 0.10);
+    --waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='88' viewBox='0 0 240 88'%3E%3Cg fill='none' stroke='%2323786b' stroke-opacity='0.20' stroke-width='0.7'%3E%3Cpath d='M0 20 Q30 6 60 20 T120 20 T180 20 T240 20'/%3E%3Cpath d='M0 20 Q30 34 60 20 T120 20 T180 20 T240 20'/%3E%3Cpath d='M0 32 Q30 14 60 32 T120 32 T180 32 T240 32'/%3E%3Cpath d='M0 32 Q30 50 60 32 T120 32 T180 32 T240 32'/%3E%3Cpath d='M0 44 Q30 30 60 44 T120 44 T180 44 T240 44'/%3E%3Cpath d='M0 44 Q30 58 60 44 T120 44 T180 44 T240 44'/%3E%3Cpath d='M0 56 Q30 38 60 56 T120 56 T180 56 T240 56'/%3E%3Cpath d='M0 56 Q30 74 60 56 T120 56 T180 56 T240 56'/%3E%3Cpath d='M0 68 Q30 54 60 68 T120 68 T180 68 T240 68'/%3E%3Cpath d='M0 68 Q30 82 60 68 T120 68 T180 68 T240 68'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="note"] {
+      --page: #161c19; --page-glow: #2e251d; --page-ink: #ecc9ab; --page-muted: #9fb0a6;
+      --bg: #141816; --soft: #212724; --line: #2c3430; --mine: #33291f; --accent: #3fb5a2; --on-accent: #0b1411;
+      --bar: #0b0f0d; --bezel: #050706; --rosette: rgb(63 181 162 / 0.08);
+      --waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='88' viewBox='0 0 240 88'%3E%3Cg fill='none' stroke='%233fb5a2' stroke-opacity='0.14' stroke-width='0.7'%3E%3Cpath d='M0 20 Q30 6 60 20 T120 20 T180 20 T240 20'/%3E%3Cpath d='M0 20 Q30 34 60 20 T120 20 T180 20 T240 20'/%3E%3Cpath d='M0 32 Q30 14 60 32 T120 32 T180 32 T240 32'/%3E%3Cpath d='M0 32 Q30 50 60 32 T120 32 T180 32 T240 32'/%3E%3Cpath d='M0 44 Q30 30 60 44 T120 44 T180 44 T240 44'/%3E%3Cpath d='M0 44 Q30 58 60 44 T120 44 T180 44 T240 44'/%3E%3Cpath d='M0 56 Q30 38 60 56 T120 56 T180 56 T240 56'/%3E%3Cpath d='M0 56 Q30 74 60 56 T120 56 T180 56 T240 56'/%3E%3Cpath d='M0 68 Q30 54 60 68 T120 68 T180 68 T240 68'/%3E%3Cpath d='M0 68 Q30 82 60 68 T120 68 T180 68 T240 68'/%3E%3C/g%3E%3C/svg%3E");
+    }
+  }
   * { box-sizing: border-box; }
   body { margin: 0; color: var(--ink); font: 16px/1.45 var(--sans); -webkit-font-smoothing: antialiased;
     background: radial-gradient(1100px 640px at 72% 8%, var(--page-glow) 0%, transparent 70%), var(--page); background-attachment: fixed; }
-  ::selection { background: var(--ink); color: var(--haldi); }
+  ::selection { background: var(--ink); color: var(--accent); }
   button { font: inherit; color: inherit; }
+  :root[data-theme="note"] body {
+    background: var(--waves) 0 0 / 240px 88px repeat fixed,
+      repeating-radial-gradient(circle at 16% 42%, var(--rosette) 0 1px, transparent 1px 7px) fixed,
+      radial-gradient(1000px 620px at 74% 12%, var(--page-glow) 0%, transparent 70%) fixed, var(--page);
+  }
+  .microtext { display: none; }
+  :root[data-theme="note"] .microtext { display: block; position: fixed; left: 0; right: 0; margin: 0; overflow: hidden; white-space: nowrap; font: 600 7px/1 var(--mono); letter-spacing: 0.32em; color: var(--page-ink); opacity: 0.45; pointer-events: none; }
+  .microtext.top { top: 6px; } .microtext.bottom { bottom: 6px; }
+  .story { position: relative; }
+  :root[data-theme="note"] .story::after { content: ""; position: absolute; top: -24px; bottom: -24px; right: -26px; width: 6px; border-radius: 3px;
+    background: linear-gradient(180deg, #1f8f74, #2e63b8, #1f8f74);
+    -webkit-mask: repeating-linear-gradient(180deg, #000 0 22px, transparent 22px 34px); mask: repeating-linear-gradient(180deg, #000 0 22px, transparent 22px 34px); }
+  #theme { border: 0; background: none; padding: 0; font: inherit; color: var(--page-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
   .app { max-width: 1380px; margin: 0 auto; min-height: 100vh; min-height: var(--screen-h, 100dvh); padding: 20px 28px; display: grid;
     grid-template-columns: minmax(270px, 360px) auto; justify-content: center; align-items: center; gap: 44px; }
@@ -44,8 +75,12 @@
   /* The story column */
   .story { display: flex; flex-direction: column; gap: 18px; color: var(--page-ink); }
   .brandrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .mark { width: 42px; height: 42px; border-radius: 50%; background: var(--page-ink); color: var(--page); display: grid; place-items: center; font-weight: 800; font-size: 1.3rem; }
+  /* The logo (brand/): a coin with a speech tail. Its two colours come from --logo-coin and --logo-glyph, set where it
+     is used, so it flips with the theme. top: 2px puts the coin's centre, not the box's, level with the name. */
+  .mark { flex: none; width: 44px; height: 44px; position: relative; top: 2px; --logo-coin: var(--page-ink); --logo-glyph: var(--page); }
+  :root[data-theme="note"] .mark { --logo-coin: var(--accent); --logo-glyph: var(--on-accent); }
   .brand { font-weight: 800; font-size: 1.45rem; letter-spacing: -0.03em; }
+  .brand .pesu { font-weight: 500; }
   .brand-ta { font-size: 1.05rem; color: var(--page-muted); white-space: nowrap; }
   .headline { margin: 0; font-size: clamp(2.1rem, 3.6vw, 3.2rem); line-height: 0.98; letter-spacing: -0.04em; font-weight: 800; }
   .lede { margin: 0; color: var(--page-muted); font-size: 1rem; line-height: 1.45; max-width: 34ch; }
@@ -70,7 +105,8 @@
   .appbar { margin: 4px -18px 0; padding: 10px 18px; background: var(--bar); color: var(--on-bar); display: flex; align-items: center; gap: 10px; flex: none; }
   .appbar strong { display: block; font-weight: 700; line-height: 1.1; }
   .appbar small { color: color-mix(in srgb, var(--on-bar) 70%, transparent); font-size: 0.78rem; }
-  .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--haldi); color: var(--on-haldi); display: grid; place-items: center; font-weight: 800; }
+  .appicon { flex: none; width: 34px; height: 34px; --logo-coin: var(--accent); --logo-glyph: var(--on-accent); }
+  .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 800; }
   .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
   .chat, .call-scroll, .list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
   .chat { gap: 8px; padding: 2px 0; }
@@ -79,7 +115,7 @@
 
   .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); flex: none; }
   .tabs button { border: 0; background: none; color: var(--muted); padding: 8px 0 7px; cursor: pointer; font-weight: 500; box-shadow: inset 0 -2px 0 transparent; }
-  .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px 0 var(--haldi); }
+  .tabs button[aria-selected="true"] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px 0 var(--accent); }
 
   /* The buyer's phone: a lock screen until KaasuPesu rings, then the call */
   .lock { margin: auto 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 10px; }
@@ -110,7 +146,7 @@
   .composer { display: flex; gap: 8px; flex-wrap: wrap; flex: none; }
   .composer .flow { flex: 1 0 100%; margin: 0; font-size: 0.8rem; color: var(--muted); }
   .composer .flow strong { color: var(--ink); font-weight: 700; }
-  .composer input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 14px; border: 2px solid var(--haldi); border-radius: 999px; background: var(--field); color: var(--ink); font: inherit; }
+  .composer input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 14px; border: 2px solid var(--accent); border-radius: 999px; background: var(--field); color: var(--ink); font: inherit; }
   .composer input::placeholder { color: var(--muted); opacity: 1; }
   .composer input.attention { border-color: var(--warn); box-shadow: 0 0 0 2px var(--warn); }
   .composer button, .row button, .card button { border: 0; border-radius: var(--r); padding: 10px 14px; background: var(--ink); color: var(--bg); cursor: pointer; font-weight: 650; }
@@ -127,11 +163,11 @@
   .card header strong { font-weight: 700; }
   .card header .small { font: 0.75rem var(--mono); }
   .card p { margin: 0; }
-  .summary { border-top: 3px solid var(--haldi); background: var(--field); border-radius: 0 0 12px 12px; padding: 10px 12px 12px; margin: 6px 0; }
+  .summary { border-top: 3px solid var(--accent); background: var(--field); border-radius: 0 0 12px 12px; padding: 10px 12px 12px; margin: 6px 0; }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; align-items: baseline; margin: 0; font-size: 0.92rem; }
   dt { font: 0.72rem var(--mono); color: var(--muted); }
   dd { margin: 0; }
-  .card .link { background: none; color: var(--ink); padding: 0; border-radius: 0; font-weight: 700; text-decoration: underline; text-decoration-color: var(--haldi); text-decoration-thickness: 3px; text-underline-offset: 4px; align-self: flex-start; }
+  .card .link { background: none; color: var(--ink); padding: 0; border-radius: 0; font-weight: 700; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 4px; align-self: flex-start; }
   .amt { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; }
   .bill { border-bottom: 1px solid var(--line); padding: 2px 0 14px; gap: 6px; }
   .bill header strong { font-weight: 700; }
@@ -153,7 +189,7 @@
   .turn .time:hover { color: var(--ink); }
   .who { display: block; font: 0.7rem var(--mono); color: var(--muted); margin-bottom: 1px; }
   .turn.buyer .who { color: var(--ink); font-weight: 700; }
-  .turn.buyer > div { border-left: 3px solid var(--haldi); padding-left: 10px; }
+  .turn.buyer > div { border-left: 3px solid var(--accent); padding-left: 10px; }
 
   .muted { color: var(--muted); }
   .small { font-size: 0.8rem; }
@@ -163,6 +199,7 @@
 
   /* Narrower windows: the story goes on top with the steps in a row; on a phone the two phones stack too. */
   @media (max-width: 1180px) {
+    :root[data-theme="note"] .story::after { display: none; } /* the thread sits in the gap beside the story, gone when stacked */
     .app { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 16px; align-items: start; }
     .story { gap: 12px; }
     .headline { font-size: clamp(1.8rem, 5vw, 2.4rem); }
@@ -188,15 +225,30 @@
 </style>
 </head>
 <body>
+<p class="microtext top" aria-hidden="true">KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · KAASUPESU · காசு பேசு · कासु पेसु · </p>
+<p class="microtext bottom" aria-hidden="true">காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · காசு பேசு · KAASUPESU · कासु पेसु · </p>
+<!-- The logo, drawn once. kp-mark is for the header; kp-mark-bold has thicker, wider-spaced strokes for small sizes. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="kp-mark" viewBox="0 0 100 100">
+    <circle cx="50" cy="45" r="41" style="fill:var(--logo-coin)"/>
+    <path d="M19.5 70.1 Q17 88 5 96 Q27 96 40.4 83.3 Z" style="fill:var(--logo-coin);stroke:var(--logo-coin)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M33.5 25.5H65M33.5 37.5H65M36.5 25.5H47.5A12.25 12.25 0 0 1 47.5 50H36.5L61.5 68" fill="none" style="stroke:var(--logo-glyph)" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="kp-mark-bold" viewBox="3 2 94 94">
+    <circle cx="50" cy="45" r="41" style="fill:var(--logo-coin)"/>
+    <path d="M19.5 70.1 Q17 88 5 96 Q27 96 40.4 83.3 Z" style="fill:var(--logo-coin);stroke:var(--logo-coin)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M33 24H67.5M33 39H67.5M36 24H46.5A15.5 15.5 0 0 1 46.5 55H36L64.5 73" fill="none" style="stroke:var(--logo-glyph)" stroke-width="9.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
 <div class="app">
   <aside class="story" aria-label="About KaasuPesu">
-    <div class="brandrow"><span class="mark" aria-hidden="true">₹</span><span class="brand">KaasuPesu</span><span class="brand-ta" lang="ta">காசு பேசு</span></div>
+    <div class="brandrow"><svg class="mark" aria-hidden="true" focusable="false"><use href="#kp-mark"/></svg><span class="brand">Kaasu<span class="pesu">Pesu</span></span><span class="brand-ta" lang="ta">காசு பேசு</span></div>
     <h1 class="headline">Talk money. In the buyer's language.</h1>
     <p class="lede">The owner speaks one Tanglish note. KaasuPesu calls the buyer in Hindi, Tamil or English, gets a date, sends the bill on WhatsApp and reports back.</p>
     <ol class="steps" id="steps" aria-label="Where the demo is"></ol>
     <div class="meta">
       <span id="mode"></span>
-      <div class="meta-row"><span>Today: 20 Nov 2026</span><button type="button" id="sound" aria-pressed="true">Sound on</button></div>
+      <div class="meta-row"><span>Today: 20 Nov 2026</span><button type="button" id="sound" aria-pressed="true">Sound on</button><button type="button" id="theme">Theme: ₹500 note</button></div>
       <span>prototype · calls and WhatsApp are simulated</span>
     </div>
   </aside>
@@ -205,7 +257,7 @@
       <p class="phone-label" id="owner-label">Owner</p>
       <div class="device">
         <div class="statusbar" aria-hidden="true"><span data-clock></span><span>5G ▮▮▮</span></div>
-        <div class="appbar"><span class="avatar" aria-hidden="true">₹</span><div><strong>KaasuPesu</strong><small id="owner-sub"></small></div></div>
+        <div class="appbar"><svg class="appicon" aria-hidden="true" focusable="false"><use href="#kp-mark-bold"/></svg><div><strong>KaasuPesu</strong><small id="owner-sub"></small></div></div>
         <nav class="tabs" role="tablist" aria-label="Owner's screens">
           <button type="button" role="tab" data-tab="owner" aria-selected="true">Owner chat</button>
           <button type="button" role="tab" data-tab="bills" aria-selected="false">Bills</button>
