@@ -324,6 +324,10 @@ decisions and the verification log instead of copying them.
   for several full demos, since the page asks for every line's voice at once. Wispr is not offered there. The HTTP
   glue repeats `server.js`'s rather than moving it into a shared module, so nothing on the judges' Docker path
   changed the day of the deadline; `test/vercel.test.js` pins the function's checks.
+- **At most two voice requests at once (30 Nov)**: the owner's ElevenLabs plan answers 429
+  `concurrent_limit_exceeded` past three requests at once, and the page asked for every line of a call together, so
+  some lines fell back to the browser's voice. `public/app.js` now queues them, two at a time in the order they play;
+  the conversation never waits for the voice, and the next line is still ready while one plays.
 
 ## Out of scope for the prototype
 
@@ -373,6 +377,18 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, the live link with the owner's keys (pushed `a7e207e`; the keys are in the Vercel project's
+  Production environment): `/api/config` answers `tts` and `llm` on; a bad language is a 400 from the function; a
+  real English line came back as a 68 KB MP3 in 2.5 s; GPT read "Naarpadhu aayiram innum varala" as ₹40,000 (the
+  rules alone ask again); `/api/stt`, `/server.js`, `/.env`, `/CLAUDE.md` and `/package.json` answer 404;
+  `/api/ai.js` serves the function's source, which holds no key (the same file is public on GitHub). The scripted
+  demo on the live link passed 9/10: one `/api/tts` answered 502. Cause, reproduced locally: ElevenLabs answers 429
+  `concurrent_limit_exceeded` past three requests at once, and the page asked for all of a call's lines together.
+  A new browser check (config and voice faked, no keys spent) failed with 7 requests in flight; after the page's
+  two-at-a-time queue it passes (max 2, 7 in all, the demo still reaches "30 November"). Then, with the real keys on
+  the local server, the scripted demo **10/10 with zero console errors and no failed request**; `npm test` **92/92**;
+  the typed demo at 1328 px and 375 px, the judge view, the dictation check and the WhatsApp notification check pass.
 
 - 2026-11-30, the live link's AI function (`api/ai.js`): `test/vercel.test.js`, written first, failed (no module);
   after the function, `vercel.json` and `.vercelignore`, `npm test` **92/92** (config off without keys and on with

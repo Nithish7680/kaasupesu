@@ -153,11 +153,32 @@ async function speakLine(line, force = false) {
   await browserSpeak(line);
 }
 
+// ElevenLabs answers 429 (concurrent_limit_exceeded) past three requests at once on the owner's plan, so at most two
+// are in flight, in the order the lines will play; a freed slot passes straight to the next line waiting.
+const TTS_MAX_PARALLEL = 2;
+let ttsInFlight = 0;
+const ttsWaiting = [];
+
+function takeTtsSlot() {
+  if (ttsInFlight < TTS_MAX_PARALLEL) {
+    ttsInFlight += 1;
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => ttsWaiting.push(resolve));
+}
+
+function freeTtsSlot() {
+  const next = ttsWaiting.shift();
+  if (next) next();
+  else ttsInFlight -= 1;
+}
+
 // One request per distinct line, shared by everyone waiting for it; a failed one is asked again next time.
 function ttsUrl(speak) {
   const key = `${speak.lang}|${speak.tone ?? ''}|${speak.text}`;
   if (!ttsCache.has(key)) {
-    const pending = postJson('/api/tts', { text: speak.text, language: speak.lang, tone: speak.tone ?? null })
+    const pending = takeTtsSlot()
+      .then(() => postJson('/api/tts', { text: speak.text, language: speak.lang, tone: speak.tone ?? null }).finally(freeTtsSlot))
       .then(({ audio, mime }) => `data:${mime};base64,${audio}`);
     pending.catch(() => ttsCache.delete(key));
     ttsCache.set(key, pending);
