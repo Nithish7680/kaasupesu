@@ -244,7 +244,12 @@ decisions and the verification log instead of copying them.
   brings back the turmeric poster (the choice is kept in the browser when storage allows). The accent variable is
   `--accent` now, not `--haldi`, since it is teal in one theme and turmeric in the other. The story column also
   says the MSME rule in one line ("Past 45 days, it tells the buyer, politely, what the MSME law says"), so a
-  viewer knows it before John's call plays it.
+  viewer knows it before John's call plays it. The owner said it still did not feel like the note and sent photos
+  of one, so the app now sits on a dark surface as a note-shaped card: olive stone grey fading to cream on the
+  right (the note's watermark side), olive border lines, large multi-colour spirograph rosettes, five green angular
+  bleed lines on each edge, a security thread of dark green square windows that shift to blue, microtext along the
+  top and bottom, a big green-to-blue ₹ with no amount, and the note's growing-size serial style used for "KP
+  201126" (KaasuPesu and the demo's date, not a serial number).
 - **The contact named last wins** ("Ramesh illa, John-ku" means John); naming a saved contact when asked for a
   number switches to it.
 - **Chasing the same bill again keeps its calls and promise**; only the amount and the call language update.
@@ -351,6 +356,10 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, the note card: `npm test` **82/82**; the typed demo at 1328 px and 375 px, the judge view, the
+  dictation check and the logo check pass; no window from 375 px to 1920 px scrolls sideways. Screenshots viewed
+  at 1328x741 (a call in progress, light; the ended call, dark).
 
 - 2026-11-30, Eleven v4: the model test changed first and failed; then `npm test` **82/82**. Live, six of the app's
   lines in two rounds (the MSME line and the promise in Hindi, the opening, a missed promise and the read-back in
