@@ -778,10 +778,17 @@ fitToWindow();
 const THEMES = { note: '₹500 note', turmeric: 'Turmeric' };
 const THEME_KEY = 'kaasupesu-theme';
 const $theme = document.getElementById('theme');
+const $themeMenu = document.getElementById('theme-menu');
+$themeMenu.innerHTML = Object.entries(THEMES)
+  .map(([name, label]) => `<button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="${name}">${esc(label)}</button>`)
+  .join('');
 
 function applyTheme(name) {
   document.documentElement.dataset.theme = name;
   $theme.textContent = `Theme: ${THEMES[name]}`;
+  for (const item of $themeMenu.querySelectorAll('[data-theme-choice]')) {
+    item.setAttribute('aria-checked', String(item.dataset.themeChoice === name));
+  }
   try {
     localStorage.setItem(THEME_KEY, name);
   } catch (err) {
@@ -800,7 +807,28 @@ function savedTheme() {
 
 const startTheme = savedTheme();
 applyTheme(THEMES[startTheme] ? startTheme : 'note');
-$theme.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'note' ? 'turmeric' : 'note'));
+// The Theme button at the bottom left opens a menu of the themes; Escape or a click anywhere else closes it.
+function showThemeMenu(open) {
+  $themeMenu.hidden = !open;
+  $theme.setAttribute('aria-expanded', String(open));
+}
+
+$theme.addEventListener('click', () => showThemeMenu($themeMenu.hidden));
+$themeMenu.addEventListener('click', (event) => {
+  const choice = event.target.closest('[data-theme-choice]');
+  if (!choice) return;
+  applyTheme(choice.dataset.themeChoice);
+  showThemeMenu(false);
+  $theme.focus();
+});
+document.addEventListener('click', (event) => {
+  if (!$themeMenu.hidden && !event.target.closest('.theme-dock')) showThemeMenu(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || $themeMenu.hidden) return;
+  showThemeMenu(false);
+  $theme.focus();
+});
 
 async function init() {
   try {

@@ -246,8 +246,10 @@ decisions and the verification log instead of copying them.
   the note's stone grey and peach, the teal-to-blue of its colour-shifting ink, engraved wave and rosette lines, a
   dashed colour-shift thread beside the story, and microtext ("KAASUPESU · காசு பேசு · कासु पेसु") along the top
   and bottom. It is an homage, not a copy: no portrait, no national emblem, no bank wording and no "500", because
-  reproducing Indian banknotes is restricted and the emblem's use is protected by law. A Theme switch beside Sound
-  brings back the turmeric poster (the choice is kept in the browser when storage allows). The accent variable is
+  reproducing Indian banknotes is restricted and the emblem's use is protected by law. A small Theme button at the
+  bottom left of the window (the owner's choice) opens a menu of the two themes and brings back the turmeric poster;
+  when the layout stacks it sits below the phones, so it never covers a phone's text box. The choice is kept in the
+  browser when storage allows. The accent variable is
   `--accent` now, not `--haldi`, since it is teal in one theme and turmeric in the other. The story column also
   says the MSME rule in one line ("Past 45 days, it tells the buyer, politely, what the MSME law says"), so a
   viewer knows it before John's call plays it.
@@ -357,6 +359,14 @@ Copy `.env.example` to `.env` and add `OPENAI_API_KEY`, `ELEVENLABS_API_KEY` and
 ## Verification log
 
 Record what was run, when, and the result. Newest first.
+
+- 2026-11-30, the Theme menu at the bottom left: a new browser check, written first, failed 8 of 14 (the switch was
+  beside Sound and had no menu); after the change **14/14** at 1328x741, 1920x1080, 1000x800 and 375x812: not in the
+  story's meta row; fixed at the bottom left and small on wide windows, below the phones when stacked; the menu
+  lists both themes with the current one checked, opens inside the window, applies a choice, closes on a choice,
+  Escape or a click elsewhere; the choice survives a reload; no sideways scroll; zero console errors. `npm test`
+  **82/82**; the typed demo at 1328 px and 375 px, the judge view, the dictation check and the WhatsApp notification
+  check at both widths pass. Screenshots viewed at 1328x741 and 375 px with the menu open.
 
 - 2026-11-30, the WhatsApp notification: a new browser check, written first, failed 3 of 8 (no notification);
   after the change **8/8** at 1328x741 and at 375 px: none before the bill is sent; after "Haan, bhej do" it drops
